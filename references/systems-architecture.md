@@ -32,12 +32,12 @@ Resolve ownership of truth, failure semantics, and scale envelope before picking
   - `Server-Sent Events (SSE) / WebSockets` (unidirectional live updates via SSE vs. bidirectional low-latency messaging via WebSockets)
   - `Cursor / ETag Polling` (resilient, firewall-friendly incremental sync when sub-second push is unnecessary)
 
-## Live-Search Targets
+## Live-Search Targets: Public Examples & Top-10% Best Practices
 
-Before locking concrete infrastructure or libraries, live-search for:
-- Actively maintained language-idiomatic libraries matching the workspace (sync engines, job queues, retry/circuit-breaker primitives, SQLite/DB drivers, schema validators).
-- Current protocol specifications and platform limits (rate limits, webhook verification headers, serverless execution timeouts).
-- Real-world production architecture references for the user's exact scale tier (single-user desktop/CLI tool vs. small team SaaS vs. high-throughput service).
+Use live search both when grounding introduced terms and during Phase 4 before finalizing the implementation direction:
+
+- **Public term examples & canonical references:** Pull clean, verified public links from official engine and runtime documentation (SQLite WAL, PostgreSQL, DuckDB), AWS Builders' Library, Stripe/Cloudflare/Tailscale engineering writeups, Martin Fowler's architecture pattern references, and current IETF/W3C specifications rather than generating synthetic illustrations.
+- **Top-10% best-practice queries before finalizing the plan:** Actively search for battle-tested production invariants matching the workspace language and scale tier (single-user local tool vs. small-team SaaS vs. high-throughput service)—idempotency-key lifecycle/TTL and transactional outbox polling vs. CDC trade-offs, jittered exponential backoff and retry-budget math, connection pooling and write-lock contention tuning, crash-safe atomic writes and graceful shutdown, and structured observability contracts.
 
 ## Common Traps & Negative Constraints to Probe
 

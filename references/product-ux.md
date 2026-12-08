@@ -31,12 +31,12 @@ Lock the user's primary mental model and navigation shape before refining indivi
   - `Inline Non-Blocking Recovery` (field-level guidance or retry action right where failure occurred, preserving user input)
   - `Graceful Degradation` (keep read/local workflows usable when a secondary integration or network call is down)
 
-## Live-Search Targets
+## Live-Search Targets: Public Examples & Top-10% Best Practices
 
-Before locking implementation patterns or components, live-search for:
-- Reference products renowned for that exact flow (such as Linear for issue triage, Raycast for command palettes, Stripe for dense financial tables, Notion for block editing, Superhuman for keyboard triage).
-- Current WAI-ARIA Authoring Practices Guide (APG) keyboard and focus semantics for any custom widget (combines, drawers, tabs, dialogs).
-- Actively maintained accessible headless component libraries matching the workspace's frontend stack.
+Use live search both when grounding introduced terms and during Phase 4 before finalizing the implementation direction:
+
+- **Public term examples & canonical references:** Pull clean, verified public links from the WAI-ARIA Authoring Practices Guide (APG), Nielsen Norman Group UX pattern guides, the Linear Method, Stripe/Figma/Raycast design-engineering writeups, and accessible headless component docs (such as Radix, Base UI, or React Aria) rather than inventing synthetic examples.
+- **Top-10% best-practice queries before finalizing the plan:** Actively search for high-craft interaction invariants matching the workspace stack—keyboard roving `tabindex` and focus restoration on close for custom widgets (comboboxes, drawers, tabs, dialogs), optimistic UI rollback and conflict-recovery UX, perceived-latency budgets (100ms instant feedback and 1s flow continuity), actionable empty-state activation flows, and non-destructive validation that preserves user input on error.
 
 ## Common Traps & Negative Constraints to Probe
 

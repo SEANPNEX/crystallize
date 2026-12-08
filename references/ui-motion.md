@@ -36,12 +36,12 @@ Resolve upstream visual/spatial feel before picking micro-details like easing cu
   - `Geometric Display + Humanist UI` (modern product clarity with high legibility at small sizes)
   - `Technical Monospace Telemetry` (tabular numbers, aligned readouts, instrument-panel precision)
 
-## Live-Search Targets
+## Live-Search Targets: Public Examples & Top-10% Best Practices
 
-Before locking implementation tools, live-search for current options matching the workspace's actual stack:
-- Native platform/browser capabilities first (CSS Scroll-Driven Animations, View Transitions API, WAAPI, SwiftUI/UIKit springs) before recommending a JS runtime library.
-- Actively maintained animation and headless UI primitives matching the repo's framework (React, Vue, Svelte, vanilla, native).
-- Live product benchmarks whose exact interaction matches the user's description so the reference is concrete and inspectable.
+Use live search both when grounding introduced terms and during Phase 4 before finalizing the implementation direction:
+
+- **Public term examples & canonical references:** Pull clean, verified public links from MDN Web Docs (CSS Scroll-Driven Animations, View Transitions API, WAAPI, Scroll Snap), web.dev motion/performance guides, Apple Human Interface Guidelines, and respected design-engineering writeups (such as Emil Kowalski, Rauno Freiberg, Linear, Stripe, or Vercel) instead of generating synthetic examples.
+- **Top-10% best-practice queries before finalizing the plan:** Actively search for current production craft standards matching the workspace stack—compositor-only animation budgets (`transform`, `opacity`, `clip-path`), mid-flight spring interruptibility and retargeting, progressive-enhancement fallbacks for newer CSS APIs, contrast and scrim math on translucent surfaces, `prefers-reduced-motion` opacity fallbacks, and fine-pointer hover gating—preferring native platform/browser primitives before JS runtime libraries.
 
 ## Common Traps & Negative Constraints to Probe
 

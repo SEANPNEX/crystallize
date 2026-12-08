@@ -32,12 +32,12 @@ Lock time semantics, correctness invariants, and evaluation rigor before writing
   - `Distribution & Uncertainty View (Quantile Fan / Box / Violin)` (exposes dispersion and skew instead of hiding risk inside a single mean)
   - `KPI Variance Bullet / Sparkline` (high-density actual-vs.-plan tracking in management packs and executive summaries)
 
-## Live-Search Targets
+## Live-Search Targets: Public Examples & Top-10% Best Practices
 
-Before selecting tools or datasets, live-search for:
-- Actively maintained data processing, validation, and retrieval libraries matching the workspace language (embedded analytical engines, dataframe libraries, schema contracts, rerankers, chart libraries).
-- Canonical domain benchmarks, data schemas, and open standards (such as financial identifier standards, statistical methodology references, or evaluation harnesses).
-- Current API capabilities, rate limits, and data licensing constraints if external market or document feeds are involved.
+Use live search both when grounding introduced terms and during Phase 4 before finalizing the implementation direction:
+
+- **Public term examples & canonical references:** Pull clean, verified public links from official analytical and search engine documentation (DuckDB, Polars, PostgreSQL, SQLite FTS5), canonical IR/hybrid-search literature (BM25 + Reciprocal Rank Fusion), institutional quantitative validation references (walk-forward and purged/embargoed CV), and visual-grammar references (Financial Times Visual Vocabulary, Vega-Lite, Observable, Tufte principles) instead of fabricating examples.
+- **Top-10% best-practice queries before finalizing the plan:** Actively search for high-rigor domain invariants matching the workspace language—strict point-in-time (`ASOF`) join rules guarding against look-ahead and survivorship bias, purged and embargoed cross-validation preventing overlapping-label leakage, explicit transaction-cost/slippage/turnover modeling, schema contract assertions (never silent null coercion), hybrid retrieval tuning that preserves exact ticker/clause matches, and direct-labeled chart scale hygiene.
 
 ## Common Traps & Negative Constraints to Probe
 
