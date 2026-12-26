@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crystallize — Interactive Discovery Board</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,16 16,30 4,16' fill='%232563eb'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Standalone browser fallback ONLY (never overrides Antigravity injected :root tokens) */
+    html[data-standalone="true"] {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --accent: #eff6ff;
+      --link: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      html[data-standalone="true"] {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #131c2e;
+        --card-border: #243045;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --accent: #172554;
+        --link: #93c5fd;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #2dd4bf;
+        --chart-3: #fbbf24;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .cz-shell { max-width: 1120px; margin: 0 auto; padding: 20px 20px 44px; display: flex; flex-direction: column; gap: 18px; }
+    .cz-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .cz-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+    .cz-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+    .cz-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--secondary); color: var(--foreground); border: 1px solid var(--card-border); }
+    .cz-badge--rec { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .cz-badge--lock { border-color: var(--success); color: var(--success); background: transparent; }
+    .cz-badge--not { border-color: var(--error); color: var(--error); background: transparent; }
+
+    .cz-rail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--card-border); }
+    .cz-rail-label { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin-right: 4px; }
+    .cz-hidden { display: none !important; }
+
+    .cz-stage-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .cz-stage-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+
+    .cz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .cz-card { min-width: 0; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .cz-card--rec { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .cz-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .cz-term { margin: 0; font-size: 16px; font-weight: 700; }
+
+    .cz-demo-stage { background: var(--background); border: 1px dashed var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .cz-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+    .cz-live-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary); }
+
+    .cz-diagram { margin: 0; background: var(--background); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; overflow-x: auto; }
+    .cz-diagram svg, .cz-diagram img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+    .cz-diagram figcaption { margin-top: 8px; font-size: 12px; color: var(--muted-foreground); text-align: center; }
+
+    .cz-meta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .cz-meta p { margin: 0; overflow-wrap: break-word; }
+    .cz-meta strong { color: var(--foreground); }
+    .cz-muted { color: var(--muted-foreground); }
+
+    .cz-file-viewer { border: 1px solid var(--card-border); border-radius: 10px; background: var(--background); overflow: hidden; }
+    .cz-file-viewer summary { cursor: pointer; padding: 8px 12px; font-size: 12px; font-weight: 600; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cz-file-viewer summary::-webkit-details-marker { display: none; }
+    .cz-file-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); background: var(--secondary); }
+    .cz-tab-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
+    .cz-tab-btn, .cz-btn { cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); transition: transform 120ms ease, opacity 120ms ease; }
+    .cz-tab-btn[aria-selected="true"], .cz-btn--primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .cz-btn:active, .cz-tab-btn:active { transform: scale(0.97); }
+    .cz-pre { margin: 0; padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; line-height: 1.5; color: var(--foreground); }
+
+    .cz-links { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+    .cz-link-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--secondary); color: var(--link); text-decoration: none; }
+    .cz-link-chip:hover { text-decoration: underline; }
+
+    .cz-brief { display: flex; flex-direction: column; gap: 16px; }
+    .cz-section { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; }
+    .cz-section h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+    .cz-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .cz-nums { font-variant-numeric: tabular-nums; }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0">
+  <main class="cz-shell">
+    <!-- HEADER -->
+    <header class="cz-header">
+      <div>
+        <h1 class="cz-title">{{SESSION_TITLE}}</h1>
+        <p class="cz-subtitle">{{SESSION_SUBTITLE}}</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="cz-badge" id="phase-pill">Round 1 · Scouting</span>
+        <!-- Unhide in Phase 4 when #crystallize-brief-md is populated -->
+        <button type="button" class="cz-btn cz-btn--primary cz-hidden" id="copy-brief-btn" data-copy-target="crystallize-brief-md">Copy Markdown Brief</button>
+      </div>
+    </header>
+
+    <!-- LOCKED DECISIONS & ANTI-PATTERNS RAIL (remove cz-hidden starting Round 2) -->
+    <section class="cz-rail cz-hidden" id="locked-rail" aria-label="Locked decisions and anti-patterns">
+      <span class="cz-rail-label">Locked:</span>
+      <!-- Example chips:
+      <span class="cz-badge cz-badge--lock">✓ Scroll: Scroll Scrubbing</span>
+      <span class="cz-badge cz-badge--not">✕ NOT Scroll-Jacking</span>
+      -->
+    </section>
+
+    <!-- ACTIVE DECISION STAGE (replace each round; hide or archive in Phase 4) -->
+    <section id="active-stage">
+      <div class="cz-stage-head">
+        <h2>{{DECISION_AXIS_TITLE}}</h2>
+        <p>{{DECISION_AXIS_QUESTION}}</p>
+      </div>
+
+      <div class="cz-grid" style="margin-top:14px;">
+        <!-- OPTION CARD A (duplicate for 2-4 options; mark recommended with cz-card--rec) -->
+        <article class="cz-card cz-card--rec">
+          <div class="cz-card-top">
+            <h3 class="cz-term">Option A — {{CANONICAL_TERM_A}}</h3>
+            <span class="cz-badge cz-badge--rec">Recommended</span>
+          </div>
+
+          <!-- 1. PLAYABLE INTERACTIVE DEMO (replace with a real domain-specific interactive demo) -->
+          <div class="cz-demo-stage" aria-label="Interactive demo for Option A">
+            <div class="cz-demo-bar">
+              <span class="cz-live-tag">Live Demo</span>
+              <span id="demo-a-status" class="cz-nums">State: idle</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="cz-btn cz-btn--primary" id="demo-a-trigger">Try interaction</button>
+              <span class="cz-muted" style="font-size:12px;">Click to feel state feedback directly.</span>
+            </div>
+          </div>
+
+          <!-- 2. OPTIONAL DIAGRAM / IMAGE SLOT (inline SVG or data:image/*;base64,... only) -->
+          <figure class="cz-diagram">
+            <svg viewBox="0 0 360 72" width="360" height="72" role="img" aria-label="Architecture flow schematic">
+              <rect x="8" y="16" width="96" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <text x="56" y="40" text-anchor="middle" fill="currentColor" font-size="12">Input</text>
+              <line x1="104" y1="36" x2="142" y2="36" stroke="currentColor" stroke-width="1.5" />
+              <rect x="142" y="16" width="104" height="40" rx="8" fill="none" stroke="var(--primary)" stroke-width="2" />
+              <text x="194" y="40" text-anchor="middle" fill="currentColor" font-size="12">Pattern</text>
+              <line x1="246" y1="36" x2="284" y2="36" stroke="currentColor" stroke-width="1.5" />
+              <rect x="284" y="16" width="68" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <text x="318" y="40" text-anchor="middle" fill="currentColor" font-size="12">Result</text>
+            </svg>
+            <figcaption>Replace with a mechanism-focused diagram or base64 reference image.</figcaption>
+          </figure>
+
+          <!-- 3. DEFINITION & COMMON USAGE -->
+          <div class="cz-meta">
+            <p><strong>Definition:</strong> {{PLAIN_LANGUAGE_DEFINITION}}</p>
+            <p><strong>Common usage:</strong> {{PRACTITIONER_USAGE}}</p>
+            <p><strong>Existing solution &amp; trade-off:</strong> {{LIBRARY_OR_PRIMITIVE}} <span class="cz-muted">({{WHEN_TO_SKIP}})</span></p>
+          </div>
+
+          <!-- 4. INSPECTABLE EXAMPLE FILE (or real workspace snippet) -->
+          <details class="cz-file-viewer" data-file-tabs>
+            <summary>
+              <span>Example File: <code>{{EXAMPLE_FILENAME}}</code></span>
+              <span class="cz-muted">Toggle snippet</span>
+            </summary>
+            <div class="cz-file-tabs">
+              <div class="cz-tab-strip" role="tablist">
+                <button type="button" class="cz-tab-btn" role="tab" aria-selected="true" data-tab-panel="file-a-1">{{EXAMPLE_FILENAME}}</button>
+              </div>
+              <button type="button" class="cz-btn" data-copy-target="file-a-1-code">Copy</button>
+            </div>
+            <div id="file-a-1" role="tabpanel">
+              <pre class="cz-pre"><code id="file-a-1-code">{{CONCRETE_EXAMPLE_CODE_OR_WORKSPACE_SNIPPET}}</code></pre>
+            </div>
+          </details>
+
+          <!-- 5. VERIFIED PUBLIC LINKS -->
+          <div class="cz-links">
+            <a class="cz-link-chip" href="{{VERIFIED_PUBLIC_URL}}" target="_blank" rel="noopener noreferrer">{{PUBLIC_SOURCE_TITLE}} ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PHASE 4 INTERACTIVE CRYSTALLIZED BRIEF (unhide in Phase 4; hide #active-stage) -->
+    <section id="brief-stage" class="cz-brief cz-hidden" aria-label="Crystallized Brief">
+      <div class="cz-section">
+        <h3>Goal &amp; Constraints</h3>
+        <p style="margin:0;font-size:13px;">{{GOAL_AND_CONSTRAINTS}}</p>
+      </div>
+      <div class="cz-section">
+        <h3>Locked Vocabulary &amp; Playable Demos</h3>
+        <div class="cz-grid" id="brief-demos-grid">
+          <!-- Retain winning playable demos here so the final brief stays interactive -->
+        </div>
+      </div>
+      <div class="cz-section">
+        <h3>Top-10% Best Practices &amp; Craft Standards (Researched)</h3>
+        <ul class="cz-list">
+          <li><strong>{{CRAFT_STANDARD}}:</strong> {{ACTIONABLE_DETAIL}} (<a class="cz-link-chip" href="{{SOURCE_URL}}" target="_blank" rel="noopener noreferrer">{{SOURCE_TITLE}} ↗</a>)</li>
+        </ul>
+      </div>
+      <div class="cz-section">
+        <h3>Explicit Anti-Patterns (NOT This)</h3>
+        <ul class="cz-list">
+          <li><strong>NOT <code>{{REJECTED_TERM}}</code>:</strong> {{WHY_AVOID}}</li>
+        </ul>
+      </div>
+      <div class="cz-section">
+        <h3>Vocabulary Unlocked</h3>
+        <ul class="cz-list">
+          <li><strong><code>{{TERM}}</code>:</strong> {{DEFINITION}} — <em>Common usage:</em> {{USAGE}} (<a class="cz-link-chip" href="{{URL}}" target="_blank" rel="noopener noreferrer">{{SOURCE}} ↗</a>)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Populated in Phase 4 for one-click Copy Markdown Brief -->
+  <script type="text/markdown" id="crystallize-brief-md"># Crystallized Brief: {{SESSION_TITLE}}
+</script>
+
+  <script>
+    (function () {
+      // Activate standalone light/dark tokens only when opened outside Antigravity
+      if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+        document.documentElement.setAttribute('data-standalone', 'true');
+      }
+
+      // Registry for <canvas> redraw hooks on live Antigravity theme switches
+      window.__czThemeHooks = window.__czThemeHooks || [];
+      window.addEventListener('themechange', function () {
+        window.__czThemeHooks.forEach(function (fn) { try { fn(); } catch (_) {} });
+      });
+
+      // Copy-to-clipboard for example files and Markdown brief
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-copy-target]');
+        if (!btn) return;
+        var target = document.getElementById(btn.getAttribute('data-copy-target'));
+        if (!target) return;
+        var text = target.textContent || '';
+        var orig = btn.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = orig; }, 1400);
+          });
+        }
+      });
+
+      // Multi-file tab switching inside example-file drawers
+      document.addEventListener('click', function (e) {
+        var tab = e.target.closest('[data-tab-panel]');
+        if (!tab) return;
+        var root = tab.closest('[data-file-tabs]');
+        if (!root) return;
+        var panelId = tab.getAttribute('data-tab-panel');
+        root.querySelectorAll('[data-tab-panel]').forEach(function (t) {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        root.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
+          p.classList.toggle('cz-hidden', p.id !== panelId);
+        });
+        var copyBtn = root.querySelector('[data-copy-target]');
+        if (copyBtn) copyBtn.setAttribute('data-copy-target', panelId + '-code');
+      });
+
+      // Minimal template demo interaction (replace with real domain demos per option)
+      var trigger = document.getElementById('demo-a-trigger');
+      var status = document.getElementById('demo-a-status');
+      var count = 0;
+      if (trigger && status) {
+        trigger.addEventListener('click', function () {
+          count += 1;
+          status.textContent = 'State: active (' + count + ')';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

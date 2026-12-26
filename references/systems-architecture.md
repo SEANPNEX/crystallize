@@ -47,3 +47,12 @@ Explicitly surface and rule out costly architectural mistakes early:
 - **NOT dual-write inconsistency:** writing to a database and a queue or external API without an outbox or reconciliation path causes silent drift on crashes.
 - **NOT silent failure swallowing:** catching errors without structured logging, surfaceable status, or recovery hooks makes production bugs invisible.
 - **NOT premature abstraction:** designing generic plugin layers or provider interfaces before a second real consumer exists.
+
+## Interactive Board Demo & Example-File Blueprints
+
+Turn abstract reliability and sync trade-offs into clickable step-through simulations on `crystallize-board.html`:
+
+- **Delivery & mutation safety:** Provide a clickable **"Send Request -> Inject Timeout -> Retry"** simulator where `Idempotency Key + Transactional Outbox` shows one deduplicated ledger entry while naive retry visibly creates a duplicate charge/side effect.
+- **State & sync topology:** Build a two-client **"Go Offline -> Edit Both -> Reconnect"** simulator contrasting `Local-First Sync (CRDT)` automatic merge vs. `Last-Write-Wins (LWW)` silent overwrite vs. `Server-Authoritative Optimistic Cache` rollback.
+- **Failure & backpressure:** Add a live failure-rate slider showing request queues and latency under `Exponential Backoff + Jitter + Circuit Breaker` vs. naive tight-loop retries.
+- **Visuals & example files:** Pair each simulation with a labeled inline SVG sequence/topology diagram and concrete inspectable files (`outbox-schema.sql`, `idempotency-middleware.ts`, `retry-config.yaml`, or an excerpt from the workspace's existing handler/schema).

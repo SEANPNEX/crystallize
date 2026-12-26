@@ -46,3 +46,12 @@ Explicitly verify which common UX anti-patterns the user wants ruled out:
 - **NOT settings-screen escape hatches:** adding ten toggles instead of choosing one strong default pushes product design onto the user.
 - **NOT dead-end empty states:** landing a new user on an empty table with no guided first action stalls activation.
 - **NOT premature setup walls:** forcing lengthy configuration or account creation before demonstrating core value.
+
+## Interactive Board Demo & Example-File Blueprints
+
+Make every UX pattern immediately clickable on `crystallize-board.html` instead of describing flows in prose:
+
+- **Perceived speed & feedback:** Render a mini list of 3 items with an Archive/Delete action so the user can click through `Optimistic UI + Undo Toast` (instant removal + timed Undo banner) vs. a `Blocking Confirmation Modal` ("Are you sure?" dialog) and feel the friction gap immediately.
+- **Complexity disclosure:** Build a live mini settings/filter panel comparing `Progressive Disclosure` (1 primary control + "Advanced" reveal) against a stepped `Guided Multi-Step Wizard` or a keyboard-triggered `Command Palette` (`Cmd+K` / button).
+- **Workspace topology:** Render a compact clickable mini-canvas letting the user select rows to feel `Master-Detail Split View` vs. a slide-over `Peek Drawer / Side Sheet`.
+- **Inserted example files:** Include realistic, inspectable artifacts (`undo-toast.tsx`, `aria-focus-checklist.md`, or a real component/route excerpt from the user's workspace) plus crisp inline SVG user-flow diagrams when states branch.

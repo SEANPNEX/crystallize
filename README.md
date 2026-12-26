@@ -1,26 +1,26 @@
 # Crystallize
 
-An outward **vocabulary and prior-art scouting skill** for coding agents. Turn vague feelings, rough analogies, and unfamiliar project goals into sharp, implementation-ready briefs before a single line of code is written.
+A **visual-first vocabulary and prior-art scouting skill** for coding agents. Instead of popping up walls of unfamiliar terms in direct chat, `crystallize` builds and updates a **living interactive HTML board** (`crystallize-board.html`) on every round—complete with playable live demos, inspectable example files, inline SVG diagrams or embedded images, and verified public links—then researches domain best practices to produce a **top-10% implementation-ready brief**.
 
-Works natively with **Antigravity** and degrades gracefully across **Claude Code**, **Codex**, **Cursor**, and any [Agent Skills](SKILL.md)-compatible harness. Licensed under the [GNU General Public License v3.0](LICENSE).
+Works natively in **Antigravity** (full-height Side-Pane Artifact synced to light/dark theme) and degrades cleanly to a standalone browser-opened `.html` board across **Claude Code**, **Codex**, **Cursor**, and any [Agent Skills](SKILL.md)-compatible harness. Licensed under the [GNU General Public License v3.0](LICENSE).
 
 ---
 
 ## Why Crystallize
 
-You can only ask an AI for requirements you already know how to name. When you begin from a rough intuition (*"that smooth Apple scroll feel"*, *"instant like Linear without annoying popups"*, *"make sure my backtest doesn't cheat with revised numbers"*), three common failure modes happen:
+You can only ask an AI for requirements you already know how to name—and reading a wall of unfamiliar jargon in a narrow chat stream still feels abstract. When you begin from a rough intuition (*"that smooth Apple scroll feel"*, *"instant like Linear without annoying popups"*, *"make sure my backtest doesn't cheat with revised numbers"*), three failure modes happen:
 
 1. **Jumping straight into code** lets the model silently collapse your ambiguity into generic defaults.
-2. **Purely inward interviewing** (such as vanilla `/grill-me`) only explores decisions inside your existing vocabulary and local codebase, missing canonical patterns and off-the-shelf solutions outside your mental model.
+2. **Text-only interviewing** (even with definitions) forces you to picture unfamiliar UX, motion, architecture, or data patterns from prose alone instead of clicking and seeing them.
 3. **Relying solely on unassisted AI memory** regresses toward the median—an average, boilerplate plan that misses the craft details separating standout implementations from forgettable ones.
 
-`crystallize` addresses all three. Before asking you to commit to decisions, the agent scouts **outward** for canonical industry terminology—explaining every introduced term with its **definition**, **common practitioner usage**, and a **verified public-source example link** instead of throwaway generated demos—alongside sharp contrasting pairs and existing off-the-shelf solutions. Then, once your choices lock, it actively **researches authoritative domain best practices** so the resulting brief sets a **top-10% craft bar** for downstream planning and implementation.
+`crystallize` solves all three. On every round, the agent scouts **outward** for canonical industry terminology, sharp contrasting pairs, concrete example files, and verified public links, then renders them on a **living interactive HTML board** right beside a 2–3 line chat prompt. Once your choices lock, it actively **researches authoritative domain best practices** and transforms the same board into an **Interactive Crystallized Brief** with a one-click **Copy Markdown Brief** button.
 
 ### Boundaries With Adjacent Skills
 
 | Skill | Role | When to Use Instead of `crystallize` |
 | --- | --- | --- |
-| **`crystallize`** | Stage-0 outward scouting + one-by-one confirmation | You have a vague feel, rough analogy, or unfamiliar domain goal and want canonical terms, prior art, and a sharp brief before building. |
+| **`crystallize`** | Visual-first Stage-0 scouting + living HTML board + top-10% brief | You have a vague feel, rough analogy, or unfamiliar domain goal and want live demos, canonical terms, prior art, and a top-10% brief before building. |
 | **`grilling` / `/grill-me`** | Inward decision-tree stress-testing | You already have a concrete plan, PRD, or architecture in mind and want to stress-test edge cases without vocabulary scouting. |
 | **`research`** | Deep primary-source investigation | You already know the exact topic or question and want a thorough markdown report. |
 | **`domain-modeling`** | Internal repo ubiquitous language & ADRs | You want to pin down your project's own internal business entities and codebase terminology. |
@@ -29,31 +29,33 @@ You can only ask an AI for requirements you already know how to name. When you b
 
 ## How It Works
 
-`crystallize` runs a disciplined four-phase loop and stops before writing production code until you confirm the brief:
+`crystallize` runs a four-phase visual-first loop and stops before writing production code until you confirm the brief:
 
 1. **Phase 1 — Fuzzy Input Triage & Local Reconnaissance**
-   Inspects your workspace first (dependencies, stack, existing docs) so it never asks about facts already in your repo, separates desired feel from hard constraints, and loads only the matching domain lens from `references/`.
-2. **Phase 2 — Outward Vocabulary & Prior-Art Scouting**
-   Maps vague descriptions onto canonical industry terms and **contrasting look-alike pairs**, gathering each term's clear definition, common real-world usage, verified public-source reference links, and current libraries or native primitives via live search.
-3. **Phase 3 — Discovery-Augmented Grilling (One Decision at a Time)**
-   Walks upstream dependencies one decision per turn using **2–4 Translation Cards** (definition, common usage, public example with a verified link, and existing solution/trade-off), marks one `(Recommended)` pick, records explicit **`NOT X` anti-patterns**, and offers opt-in side-by-side interactive micro-previews when visual or motion vibes remain ambiguous.
-4. **Phase 4 — Top-10% Best-Practice Deepening & Crystallized Brief**
-   Actively searches authoritative domain best practices for the now-locked terms and stack to lift the plan above average AI defaults, then emits a compact, ephemeral in-chat **Crystallized Brief** (with an option to save it to a markdown file in your workspace) ready to feed straight into planning, implementation, or specialized downstream skills.
+   Inspects your workspace first (dependencies, stack, existing docs) so it never asks about facts already in your repo, loads [Visual Board Blueprint](references/visual-board.md) and [Board Template](assets/board-template.html), and loads only the matching domain lens from `references/`.
+2. **Phase 2 — Outward Vocabulary, Demo & Prior-Art Scouting**
+   Maps vague descriptions onto canonical terms and **contrasting look-alike pairs**, gathering clear definitions, common real-world usage, verified public-source links, inspectable example files (or real workspace excerpts), and playable demo mechanics via live search.
+3. **Phase 3 — Visual-First Discovery Grilling (One Decision at a Time)**
+   Updates the **living `crystallize-board.html`** before each question: previously locked decisions and **`NOT X` anti-patterns** pin into the top rail, while 2–4 visual Option Cards fill the active stage with playable live demos, inline SVG diagrams or base64 visuals, collapsible example files, and verified links. Direct chat stays whisper-light (2–3 lines + board link + one `ask_question` call).
+4. **Phase 4 — Top-10% Best-Practice Deepening & Interactive Crystallized Brief**
+   Actively runs targeted live searches for authoritative domain best practices on your locked terms and stack, then transforms `crystallize-board.html` into the complete **Interactive Crystallized Brief** (retaining winning playable demos, researched craft standards with source links, `NOT X` exclusions, example files, Vocabulary Unlocked cards, and one-click Markdown export).
 
 ---
 
-## Domain Lenses (Progressive Disclosure)
+## Domain Lenses & Visual Assets (Progressive Disclosure)
 
-The core [SKILL.md](SKILL.md) stays lean and domain-agnostic. Only the relevant scouting lens is loaded on demand:
+The core [SKILL.md](SKILL.md) stays lean and domain-agnostic. Only the board blueprint and relevant domain lens load on demand:
 
-| Lens | Focus Areas |
+| File | Role & Focus Areas |
 | --- | --- |
-| [`references/ui-motion.md`](references/ui-motion.md) | Surface & depth, motion physics, scroll choreography, pointer feedback, layout density, typographic voice, opt-in micro-previews |
-| [`references/product-ux.md`](references/product-ux.md) | Progressive disclosure, optimistic UI & undo, navigation topology, creation/editing flows, empty/error recovery |
-| [`references/systems-architecture.md`](references/systems-architecture.md) | State & sync topology, idempotency & outbox safety, retries & backpressure, storage shapes, transport protocols |
-| [`references/data-quant.md`](references/data-quant.md) | Point-in-time semantics, hybrid retrieval (BM25 + dense + RRF), ELT pipelines, walk-forward/purged validation, chart grammar |
+| [`assets/board-template.html`](assets/board-template.html) | Zero-CDN, CSP-safe living HTML board shell with light/dark theme sync, locked rail, live demo slots, tabbed example-file drawers, SVG/base64 visual slots, and Copy Markdown Brief |
+| [`references/visual-board.md`](references/visual-board.md) | Side-pane vs. browser delivery rules, living-board lifecycle, whisper-light chat rule, image/SVG rules, and CSP/theme checklist |
+| [`references/ui-motion.md`](references/ui-motion.md) | Surface & depth, motion physics, scroll choreography, pointer feedback, typography, plus playable motion/scroll sandbox blueprints |
+| [`references/product-ux.md`](references/product-ux.md) | Progressive disclosure, optimistic UI & undo, navigation topology, creation flows, plus clickable UX flow demo blueprints |
+| [`references/systems-architecture.md`](references/systems-architecture.md) | Sync topology, idempotency & outbox safety, retries & backpressure, storage shapes, plus interactive failure/retry simulator blueprints |
+| [`references/data-quant.md`](references/data-quant.md) | Point-in-time semantics, hybrid retrieval (BM25 + dense + RRF), ELT pipelines, quant validation, plus live AS-OF & search demo blueprints |
 
-Requests outside these four areas (such as CLIs, audio/video workflows, or operations) still run the full core workflow without forcing an ill-fitting lens.
+Requests outside these four areas (such as CLIs, audio/video workflows, or operations) still run the full visual-first workflow without forcing an ill-fitting lens.
 
 ---
 
@@ -106,7 +108,7 @@ git -C ~/.gemini/config/skills/crystallize pull
 
 ### Automatic Triggering
 
-Simply describe what you want in natural, non-jargon language. `crystallize` is designed to activate when intent is exploratory or vocabulary-light:
+Describe what you want in natural, non-jargon language. `crystallize` activates when intent is exploratory or vocabulary-light:
 
 - **UI & Motion:** *"I'm building a landing page for my macOS utility app. I want that smooth Apple product page feel where elements respond as you scroll, and buttons feel crisp and tactile without feeling gimmicky."*
 - **Product & UX:** *"I want a lightweight deal tracker that feels instant like Linear, where I can archive or edit notes fast without annoying confirmation popups, and advanced controls stay out of sight until needed."*
@@ -126,10 +128,10 @@ Use crystallize to help me nail down the interaction model and stack before we p
 - **Concrete plan stress-testing** (*"Review my 6-step database migration plan for edge cases"*): use `grilling` / `/grill-me`.
 - **Single-topic factual lookup** (*"Compare DuckDB vs. ClickHouse compression benchmarks"*): use `research`.
 
-### Opt-In Controls
+### Defaults & Persistence
 
-- **Visual / Motion Micro-Previews:** Sessions stay **chat-only by default**. When prose risks misrepresenting a visual or motion choice, the agent will offer an optional 2–3 tile side-by-side interactive comparison before locking the decision.
-- **Saving the Brief:** The **Crystallized Brief** is **ephemeral in-chat by default** so it never clutters your repo. At the end of a session, accept the prompt to save it as a markdown file (such as `crystallize-brief.md`) whenever you want to carry it into another session or commit it as a spec.
+- **Visual-First Every Time:** Every discovery round renders and updates `crystallize-board.html` automatically (opening full-height in Antigravity's Side Pane, or in your local browser on other agents), keeping direct chat to a brief 2–3 line orientation plus one question.
+- **Zero Workspace Clutter by Default:** The living board stays in the artifact/temp directory during discovery. At the end of Phase 4, use the board's one-click **Copy Markdown Brief** button, proceed straight into planning/implementation, or ask the agent to save `crystallize-brief.md` (or a copy of `crystallize-board.html`) into your workspace.
 
 ---
 
@@ -139,60 +141,40 @@ Use crystallize to help me nail down the interaction model and stack before we p
 
 > *"I want that smooth Apple product page feel for my macOS app landing page, with crisp tactile buttons that don't feel gimmicky."*
 
-### Sample Translation Card Round (1 Decision at a Time)
+### Round 1 — What Appears on `crystallize-board.html` (Side Pane)
 
-> **Option A (Recommended) — `Scroll Scrubbing`**
-> - **Definition:** An animation model whose playback progress is tied directly to scroll offset rather than wall-clock time, advancing and reversing in continuous lockstep with scroll movement.
-> - **Common usage:** Hardware showcases, interactive storytelling heroes, and reading progress indicators where smooth two-way scroll continuity matters.
-> - **Public example:** [MDN — CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations) and [web.dev — Animate elements on scroll with Scroll-driven animations](https://web.dev/articles/scroll-driven-animations).
-> - **Existing solution & trade-off:** Native CSS `animation-timeline: view()` / `scroll()` running off the main thread; skip on dense long-form reading pages where constant motion distracts.
->
-> **Option B — `Scroll-Triggered Reveal`**
-> - **Definition:** A one-shot, time-based entrance animation that fires once when an element crosses a viewport visibility threshold and then remains static.
-> - **Common usage:** Feature grids, pricing cards, and SaaS marketing sections (such as Stripe and Linear landing pages) that want crisp pacing without continuous motion.
-> - **Public example:** [MDN — Intersection Observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API).
-> - **Existing solution & trade-off:** Native `IntersectionObserver` + CSS transitions; lowest engineering complexity, less tactile continuity than scrubbing.
->
-> **Option C — `Scroll Snap`**
-> - **Definition:** A layout behavior that magnetically locks a scroll container onto predefined alignment points when a scroll gesture settles.
-> - **Common usage:** Horizontal media carousels, card rails, and discrete slide-style launch microsites.
-> - **Public example:** [MDN — CSS scroll snap](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap).
-> - **Existing solution & trade-off:** Native CSS `scroll-snap-type` and `scroll-snap-align`; can feel restrictive on full-page vertical layouts when users want to skim freely.
+Instead of flooding chat with text, the agent builds `crystallize-board.html` with three side-by-side interactive Option Cards:
 
-### Resulting Crystallized Brief
+- **Option A `(Recommended)` — `Scroll Scrubbing`**
+  - **Live Demo:** Embedded scrollable mini-viewport where scrolling drives a hardware card's scale and progress bar in continuous two-way lockstep.
+  - **Definition & Common Usage:** Animation progress bound directly to scroll offset rather than elapsed time; used in hardware showcases and storytelling heroes.
+  - **Example File:** Collapsible `scroll-scrub.css` showing `@supports (animation-timeline: view())` + `Copy` button.
+  - **Public Links:** [MDN — CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations) · [web.dev — Scroll-driven animations](https://web.dev/articles/scroll-driven-animations).
+- **Option B — `Scroll-Triggered Reveal`**
+  - **Live Demo:** Embedded mini-scrollbox firing one-shot card reveals on viewport intersection.
+  - **Example File:** Collapsible `reveal-observer.js` (`IntersectionObserver`).
+  - **Public Link:** [MDN — Intersection Observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API).
+- **Option C — `Scroll Snap`**
+  - **Live Demo:** Embedded mini-scrollbox magnetically snapping onto full-panel detents.
+  - **Example File:** Collapsible `scroll-snap.css` (`scroll-snap-type: y mandatory`).
+  - **Public Link:** [MDN — CSS scroll snap](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap).
 
-```markdown
-## Crystallized Brief: macOS Utility App Landing Page
+### Round 1 — What Appears in Direct Chat (Whisper-Light)
 
-**Goal & Constraints:** Single-page marketing site with continuous, responsive scroll choreography and disciplined, fast-feeling controls; zero heavy motion runtime bloat and full `prefers-reduced-motion` support.
+> *"I put three playable scroll demos side by side on `crystallize-board.html` along with their CSS/JS files and MDN references. Scroll inside each mini-viewport to compare continuous scrubbing vs. one-shot reveals vs. magnetic snap, then pick the feel you want below."*
+> *(Followed by a single `ask_question` prompt with `(Recommended) Scroll Scrubbing` first.)*
 
-### Locked Vocabulary & Patterns
-- **`Scroll Scrubbing`** — Hero hardware showcase binds animation progress directly to scroll offset and reverses smoothly on upward scroll ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)).
-- **`Scroll-Triggered Reveal`** — Lower feature sections animate in once on viewport intersection without continuous scroll binding ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)).
-- **`Tactile Press Detent`** — Primary CTAs use subtle `:active` scale compression and fine-pointer hover states for crisp feedback.
+### Phase 4 — Interactive Crystallized Brief (Same Board, Updated)
 
-### Top-10% Best Practices & Craft Standards (Researched)
-- **Compositor-only scroll timelines:** Restrict scroll-scrubbed keyframes to GPU-composited properties (`transform`, `opacity`, `clip-path`) so `animation-timeline: view()` runs off the main thread without scroll jank ([web.dev](https://web.dev/articles/scroll-driven-animations)).
-- **Progressive enhancement & reduced motion:** Gate `animation-timeline` inside `@supports (animation-timeline: view())` so unsupported browsers stay crisp and readable, and replace displacement motion with ~150ms opacity fades under `prefers-reduced-motion: reduce` ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)).
-- **Pointer-gated tactile feedback:** Gate hover motion behind `@media (hover: hover) and (pointer: fine)` so touch devices never get sticky hover states.
+Once Round 2 (button feel) locks, `Scroll Scrubbing`, `Tactile Press Detent`, and `NOT Scroll-Jacking` / `NOT Scroll Snap` are pinned in the top rail. The agent runs live domain best-practice searches and transforms `crystallize-board.html` into the final **Interactive Crystallized Brief**:
 
-### Explicit Anti-Patterns (NOT This)
-- **NOT `Scroll-Jacking`** — Never override native trackpad inertia.
-- **NOT `Magnetic Target Pull`** — Avoid cursor-chasing buttons that feel gimmicky on utility software.
-- **NOT `Scroll Snap`** — Allow free skimming without forcing full-screen detents ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap)).
-
-### Prior Art, Benchmarks & Existing Solutions
-- **Benchmark:** Apple hardware showcases (scroll-linked hero progression) + Linear (hairline card restraint).
-- **Selected libraries / standards:** Native CSS Scroll-Driven Animations (`animation-timeline: view()`), `IntersectionObserver`, and GPU-composited CSS transforms.
-
-### Resolved Decisions
-1. **Scroll Choreography:** `Scroll Scrubbing` for the hero showcase, `Scroll-Triggered Reveal` for lower feature sections.
-2. **Button & Pointer Feel:** `Tactile Press Detent` gated to fine pointers.
-
-### Vocabulary Unlocked
-- **`Scroll Scrubbing`** — *Definition:* Animation progress driven directly by scroll offset rather than elapsed time. *Common usage:* Product showcase heroes and scroll-linked storytelling. *Example:* [MDN — CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations).
-- **`Scroll-Triggered Reveal`** — *Definition:* One-shot entrance animation triggered when an element enters the viewport. *Common usage:* SaaS feature sections and content feeds. *Example:* [MDN — Intersection Observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API).
-```
+- **Retained Winning Demos:** Both chosen scroll and button sandboxes stay interactive right inside the brief.
+- **Top-10% Best Practices & Craft Standards (Researched):**
+  - *Compositor-only scroll timelines:* Restrict scroll-scrubbed keyframes to `transform`, `opacity`, and `clip-path` so `animation-timeline: view()` runs off the main thread without jank ([web.dev](https://web.dev/articles/scroll-driven-animations)).
+  - *Progressive enhancement & reduced motion:* Gate inside `@supports (animation-timeline: view())` and replace displacement motion with ~150ms opacity fades under `prefers-reduced-motion: reduce` ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations)).
+  - *Pointer-gated tactile feedback:* Gate hover motion behind `@media (hover: hover) and (pointer: fine)` to avoid sticky touch states.
+- **Explicit Anti-Patterns (`NOT This`):** `NOT Scroll-Jacking`, `NOT Magnetic Target Pull`, `NOT Scroll Snap` ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap)).
+- **Vocabulary Unlocked & One-Click Export:** Each new term summarized with definition, common usage, and verified link, plus a **Copy Markdown Brief** button ready to paste into any planner or repo.
 
 ---
 
@@ -202,9 +184,10 @@ Use crystallize to help me nail down the interaction model and stack before we p
 
 | Capability | Antigravity (Native) | Cross-Agent Fallback |
 | --- | --- | --- |
+| **Living interactive board** | Full-height Side-Pane Artifact (`crystallize-board.html`, light/dark synced) | Self-contained `.html` opened in default browser with automatic light/dark fallback |
 | **One-by-one decisions** | Structured interactive choices via `ask_question` | Concise numbered options in plain chat |
 | **Prior-art, public links & best-practice deepening** | Live web lookup via `search_web` for verified public term links and Phase 4 top-10% craft standards | Explicitly flagged recall-based suggestions + exact queries to verify |
-| **Opt-in micro-previews** | Inline interactive widget via `generative_ui` | Minimal self-contained HTML preview or text |
+| **Visuals & images** | Playable DOM/Canvas demos + inline SVGs by default; base64 workspace images; optional `image-generator` for moodboards | Playable DOM/Canvas demos + inline SVGs + base64 local images |
 
 ---
 
@@ -212,12 +195,15 @@ Use crystallize to help me nail down the interaction model and stack before we p
 
 ```text
 crystallize/
-├── SKILL.md                            # Core 4-phase workflow and trigger metadata
+├── SKILL.md                            # Core visual-first 4-phase workflow and trigger metadata
+├── assets/
+│   └── board-template.html             # Zero-CDN, CSP-safe living HTML board shell
 ├── references/
-│   ├── ui-motion.md                    # UI aesthetics, materiality, motion & scroll lens
-│   ├── product-ux.md                   # Product flows, disclosure, speed & UX lens
-│   ├── systems-architecture.md         # Sync, reliability, storage & systems lens
-│   └── data-quant.md                   # Time semantics, hybrid search, quant & viz lens
+│   ├── visual-board.md                 # Visual board delivery, demo, image & CSP blueprint
+│   ├── ui-motion.md                    # UI aesthetics, motion, scroll & live demo lens
+│   ├── product-ux.md                   # Product flows, disclosure, speed & live demo lens
+│   ├── systems-architecture.md         # Sync, reliability, storage & live simulator lens
+│   └── data-quant.md                   # Time semantics, hybrid search, quant & live demo lens
 ├── README.md                           # Installation and usage guide
 └── LICENSE                             # GNU General Public License v3.0
 ```

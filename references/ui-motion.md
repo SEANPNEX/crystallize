@@ -52,11 +52,12 @@ Explicitly test whether the user wants to rule out these frequent failure modes:
 - **NOT ignoring reduced motion:** every displacement motion needs a `prefers-reduced-motion: reduce` opacity fallback.
 - **NOT runtime bloat:** avoid pulling a large animation framework when GPU-composited CSS (`transform`, `opacity`, `clip-path`) handles the job.
 
-## Micro-Preview Guidelines (Opt-In Only)
+## Interactive Board Demo & Visual Blueprints (Default Every Round)
 
-Keep discovery chat-only by default. Offer an inline micro-preview only when words genuinely risk miscommunication—most often when choosing between motion physics (spring vs. ease-out), scroll feel (scrubbing vs. snap), or surface materiality (hairline vs. elevated vs. frosted).
+Render a real, tactile mini-sandbox on every Option Card in `crystallize-board.html` so the user feels the exact motion, scroll, or surface difference before deciding:
 
-When the user accepts:
-1. Build a compact **2–3 tile side-by-side comparison** using `generative_ui` (or a minimal self-contained HTML snippet).
-2. Label each tile directly with its **canonical term** and make every tile immediately interactive (click/hover/scroll inside the tile).
-3. Keep it focused purely on the single decision axis being resolved—no fake marketing copy or unrelated layout chrome.
+- **Scroll choreography:** Embed an inner scrollable container (`height: 180px; overflow-y: auto`) where scrolling drives a live progress bar/card transform (`Scroll Scrubbing`), fires a one-shot reveal (`Scroll-Triggered Reveal`), or magnetically locks onto discrete stops (`Scroll Snap`).
+- **Motion physics:** Wire a clickable toggle/drawer/button that users can rapidly spam mid-flight to compare velocity-preserving interruptible `Spring Physics` (requestAnimationFrame spring solver) against `Asymmetric Ease-Out Tween` and `Zero-Latency Snap`.
+- **Surface & typography:** Place interactive cards over a subtle textured/grid backdrop with a live contrast indicator comparing `Flat Hairline Craft`, `Elevated Layered Cards`, and `Frosted Translucent Glass`.
+- **Inserted example files:** Attach concise, copyable snippets (`scroll-scrub.css`, `spring-drawer.tsx`, `tokens.css`) or a real excerpt from the user's stylesheet/component showing the before/after integration point.
+- **Raster images (moodboards only):** Use crisp DOM/CSS/SVG demos by default; call `image-generator` (embedded as base64 data URI) only when comparing rich visual/aesthetic moodboards where raster texture genuinely guides taste.

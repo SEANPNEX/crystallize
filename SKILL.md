@@ -2,26 +2,27 @@
 name: crystallize
 description: >-
   Scout canonical industry terminology (with full definitions, common usage,
-  and public-source examples), contrasting patterns, and existing off-the-shelf
-  solutions, then walk the user through one-by-one decision-tree confirmation
-  and actively research domain best practices to produce a top-10%
-  implementation-ready brief. Use whenever the user starts from a vague
-  feeling, rough analogy, broad project goal, or unfamiliar domain ("something
-  sleek like Linear", "that Apple scroll feel", "make it resilient to crashes",
-  "I don't know what this pattern is called", "help me figure out what I
-  actually want to build") — even if they don't name this skill. Covers
-  UI/motion, product UX, systems/architecture, and data/quant workflows. Do not
-  use for already well-specified implementation tasks, stress-testing a
-  concrete plan with no vocabulary ambiguity (use grilling), deep single-topic
-  research (use research), or internal repo glossary modeling (use
-  domain-modeling).
+  and verified public-source examples), contrasting patterns, and existing
+  off-the-shelf solutions, presenting every discovery round on a living
+  interactive HTML board (with live playable demos, inspectable example files,
+  diagrams/images, and public links) while keeping chat light, then actively
+  research domain best practices to produce a top-10% implementation-ready
+  brief. Use whenever the user starts from a vague feeling, rough analogy,
+  broad project goal, or unfamiliar domain ("something sleek like Linear",
+  "that Apple scroll feel", "make it resilient to crashes", "I don't know what
+  this pattern is called", "help me figure out what I actually want to build")
+  — even if they don't name this skill. Covers UI/motion, product UX,
+  systems/architecture, and data/quant workflows. Do not use for already
+  well-specified implementation tasks, stress-testing a concrete plan with
+  no vocabulary ambiguity (use grilling), deep single-topic research
+  (use research), or internal repo glossary modeling (use domain-modeling).
 ---
 
 # Crystallize
 
-Users can only ask an AI for requirements they already know how to name. When a request starts from a rough vibe, loose analogy, or unfamiliar problem space, jumping straight into code causes the model to collapse ambiguity into generic defaults, while asking raw open-ended questions puts the vocabulary recall burden back on the user.
+Users can only ask an AI for requirements they already know how to name—and popping up walls of unfamiliar terms in direct chat still leaves abstract concepts hard to grasp. Meanwhile, unassisted AI planning regresses toward the median, producing average boilerplate plans.
 
-Equally important, unassisted AI planning regresses toward the median—an average, boilerplate plan. `crystallize` solves both problems: scout **outward** first for canonical professional terms (explained clearly with definitions, common usage, and real public-source examples), contrasting pairs, and existing off-the-shelf solutions; walk **inward** one decision at a time; then actively **research authoritative domain best practices** for the locked decisions so the resulting **Crystallized Brief** sets a **top-10% craft bar** for downstream planning and implementation.
+`crystallize` solves both problems by making discovery **visual-first** and **research-backed**. Before asking you to commit to decisions, the agent scouts **outward** for canonical terms, sharp contrasting pairs, existing solutions, concrete example files, and verified public links, then renders them on a **living interactive HTML board** (`crystallize-board.html`) with playable live demos and crisp diagrams while keeping chat brief. Once core choices lock, it actively **researches authoritative domain best practices** so the resulting **Interactive Crystallized Brief** sets a **top-10% craft bar** for downstream planning and implementation.
 
 **Stop-before-acting rule:** Do not write production code, modify application files, or scaffold project directories until the user confirms the Crystallized Brief (or explicitly tells you to skip discovery and build immediately).
 
@@ -29,10 +30,13 @@ Equally important, unassisted AI planning regresses toward the median—an avera
 
 Adapt gracefully to whichever agent harness is running this skill:
 
+- **Living interactive HTML board (default — every round):**
+  - *Antigravity:* Read [Visual Board Blueprint](./references/visual-board.md) and start from [Board Template](./assets/board-template.html). Write and update a single living standalone artifact at `<artifact_dir>/crystallize-board.html` via `write_file` (`ArtifactMetadata: { UserFacing: true, RequestFeedback: false }`, `Overwrite: true` on later rounds) so it opens full-height in the Side Pane. Do not use `<agent-embed>`.
+  - *Other agents (Claude Code, Codex, Cursor):* Write and update a single self-contained `.html` file (such as `/tmp/crystallize-<slug>.html`) and open it in the user's browser on Round 1.
 - **Structured questions:** Prefer the host's interactive multiple-choice question tool (such as `ask_question`) when available, placing the recommended choice first and prefixed with `(Recommended)`. Fall back to concise numbered options in plain chat when no question tool exists.
-- **Live prior-art & best-practice scouting:** Use live web search (such as `search_web`) for three core purposes: (1) verifying current libraries, primitives, and standards, (2) finding authoritative public reference URLs for terms and examples, and (3) actively researching domain best practices before locking the brief and implementation direction. If web search is unavailable, explicitly flag recommendations and craft standards as recall-based and suggest exact search queries to verify.
-- **Link integrity:** Emit only clean, canonical public URLs (official documentation, W3C/IETF specs, GitHub repos, respected engineering blogs, live demos) verified in search results. Never paste opaque search-engine redirect blobs or fabricate guessed deep URLs; when a tool only surfaces opaque redirects without exposing a canonical URL, cite the exact public source title and domain cleanly instead of guessing a path.
-- **Optional micro-previews:** Only when the user opts into an interactive visual or motion comparison, use an inline widget tool (such as `generative_ui`) if available, or fall back to a minimal self-contained HTML preview.
+- **Live prior-art & best-practice scouting:** Use live web search (such as `search_web`) to (1) verify current libraries, primitives, and standards, (2) obtain verified canonical public links for introduced terms, and (3) actively research domain best practices before locking the brief. If web search is unavailable, explicitly flag recommendations and craft standards as recall-based and suggest exact queries to verify.
+- **Link integrity:** Emit only clean, canonical public URLs (official docs, specs, GitHub repos, respected engineering blogs, live demos) confirmed in search results. Never paste opaque search-engine redirect blobs or fabricate guessed deep URLs; when a tool only surfaces opaque redirects without exposing a canonical URL, cite the exact public source title and domain cleanly instead of guessing a path.
+- **Visuals & images:** Default to playable DOM/Canvas demos plus crisp inline SVG diagrams/wireframes. Embed local workspace screenshots or files as base64 data URIs (`data:image/...;base64,...`)—never raw `file://` image paths or unverified remote `<img>` URLs. Call raster image generation (`image-generator` / `generate_image`) only when comparing visual/aesthetic moodboards where raster texture truly aids judgment.
 
 ## Phase 1: Fuzzy Input Triage & Local Reconnaissance
 
@@ -41,89 +45,67 @@ Adapt gracefully to whichever agent harness is running this skill:
    - *Desired feel or outcome* (what the user wants it to feel like or achieve)
    - *Hard constraints* (explicit stack, platform, budget, latency, or non-negotiables)
    - *Ambiguity hotspots* (axes where two competent engineers would build completely different things)
-3. **Load only the relevant domain lens.** Pick one primary lens (and optionally one secondary lens if the request genuinely spans two areas) and read only those reference files:
+3. **Load the board blueprint and only the relevant domain lens.** Read [Visual Board Blueprint](./references/visual-board.md) and [Board Template](./assets/board-template.html) on Round 1, plus one primary domain lens (and optionally one secondary lens if the request spans two areas):
    - [UI & Motion Lens](./references/ui-motion.md) — visual aesthetics, materiality/lighting, motion physics, scroll and pointer interactions, typography, layout rhythm.
    - [Product & UX Lens](./references/product-ux.md) — user flows, navigation/information architecture, onboarding, feedback/undo, progressive disclosure, error recovery.
    - [Systems & Architecture Lens](./references/systems-architecture.md) — state and sync models, reliability/retries, concurrency, caching, storage/API design, local-first vs. distributed trade-offs.
    - [Data & Quant Lens](./references/data-quant.md) — data pipelines, search/retrieval, analytics, financial/quantitative modeling, evaluation rigor, chart grammar.
 
-   If the request sits outside these four areas (for example developer CLIs, audio/video workflows, or operations), apply the same core workflow without forcing an ill-fitting lens.
+   If the request sits outside these four areas (for example developer CLIs, audio/video workflows, or operations), apply the same visual-first workflow without forcing an ill-fitting lens.
 
-## Phase 2: Outward Vocabulary & Prior-Art Scouting
+## Phase 2: Outward Vocabulary, Demo & Prior-Art Scouting
 
 Before posing the first decision, scout the option space outward:
 
-- **Separate timeless concepts from fast-moving solutions.** Draw on conceptual judgment to map vague descriptions onto canonical industry terms and **contrasting pairs**—especially close look-alikes that people routinely conflate, because contrast sharpens taste faster than isolated labels.
-- **Gather complete public grounding for every term you plan to introduce.** For each candidate term, prepare its clear practitioner **definition**, **common real-world usage**, and a **concrete public example with a verified link** (official docs, specs, engineering posts, design systems, or live demos—no need to fabricate synthetic examples when public sources illustrate it directly).
-- **Curate tightly (anti-buzzword-soup).** Narrow each decision branch to **2–4 cohesive options** (or a crisp contrasting pair plus a hybrid) that cleanly divide the design space along the axis that matters most right now. Never dump a flat glossary menu of ten terms.
-- **Scout reuse vs. build early.** Surface mature libraries, native browser/OS primitives, or standard protocols via live search before assuming bespoke code is needed.
+- **Separate timeless concepts from fast-moving solutions.** Map vague descriptions onto canonical industry terms and **contrasting pairs**—especially close look-alikes that people routinely conflate, because direct contrast sharpens taste faster than isolated labels.
+- **Prepare complete visual & public grounding for every candidate term.** For each option you plan to render on the board, prepare:
+  1. A **playable interactive demo** (clickable, scrollable, or toggleable DOM/CSS/SVG/Canvas interaction) so the user can feel or observe the behavior directly;
+  2. A clear practitioner **definition** and **common real-world usage**;
+  3. An **inspectable example file** (code, SQL, CSS, JSON, schema, or a real excerpt/snippet from the user's workspace);
+  4. An **inline SVG diagram** (or base64 image where relevant) plus a **verified public reference link**;
+  5. Mature off-the-shelf libraries or native primitives vs. bespoke trade-offs.
+- **Curate tightly (anti-buzzword-soup).** Narrow each decision branch to **2–4 cohesive options** that cleanly divide the design space along the axis that matters most right now.
 
-## Phase 3: Discovery-Augmented Grilling (One Decision at a Time)
+## Phase 3: Visual-First Discovery Grilling (One Decision at a Time)
 
 Walk down the decision tree in **dependency order**, resolving upstream experiential or architectural axes before downstream details (for instance, lock the interaction model before animation easing; lock the state/sync model before table schemas).
 
-- **One decision per turn.** Ask a single decision, present its options clearly, and wait for the user's answer before branching to the next upstream choice. Bundling unrelated decisions blurs trade-offs and turns discovery into a tedious form. *(Only compress into a single-pass summary if the user explicitly asks for a fast overview.)*
-- **Explain every introduced term via compact Translation Cards.** Right before each question, present **2–4 Translation Cards** so the user understands every term completely without needing synthetic throwaway demos:
+- **Build or update the living board FIRST on every round.** Before asking the user anything in chat, write/update `crystallize-board.html`:
+  - Pin every previously locked choice (`✓ Axis: Term`) and rejected exclusion (`✕ NOT Term`) into the top `#locked-rail` (hidden on Round 1).
+  - Render **2–4 visual Option Cards** on `#active-stage`, marking the best fit `(Recommended)` with a one-sentence rationale tied to the user's goal and workspace constraints.
+  - Ensure every card includes its working playable demo, crisp Definition + Common Usage, inspectable Example File drawer, inline SVG or base64 visual when helpful, Existing Solution & Trade-off, and verified Public Link chips.
+- **Keep direct chat whisper-light.** Never dump full markdown Translation Cards, term lists, or long code blocks into chat. Send only:
+  1. **2–3 sentences** framing the current decision axis and telling the user what to try on the board,
+  2. A clickable link to the updated `crystallize-board.html`, and
+  3. The single decision via `ask_question` (recommended option first as `(Recommended)`).
+- **One decision per turn.** Wait for the user's answer before branching to the next upstream choice. *(Compress only if the user explicitly asks for a single-pass summary.)*
+- **Capture negative constraints (`NOT X`) as first-class outputs.** Pin rejected look-alikes and common traps into `#locked-rail` (for example, `NOT Multi-Step Wizard` or `NOT Blocking Confirmation Modal`) so downstream execution never drifts back toward generic defaults.
+- **Stop once intent is sharp.** Most sessions converge in **2–5 focused rounds**. Stop grilling once core vocabulary, key anti-patterns, build-vs.-reuse choices, and primary architectural or UX branches are settled; leave low-stakes implementation defaults for execution.
 
-```markdown
-**[Option Label] — `<Canonical Term>`**
-- **Definition:** Plain-language explanation of what this concept or pattern actually is.
-- **Common usage:** How and where practitioners typically apply it in real products or systems (and when it fits vs. misfires).
-- **Public example:** Concrete real-world example backed by a verified public link — e.g., `[Source Title](https://...)` *(prefer public docs, specs, demos, or engineering posts rather than generating synthetic examples)*.
-- **Existing solution & trade-off:** Current library, native primitive, or standard to reuse, plus when to skip it.
-```
-
-- **Always recommend one option.** Mark the strongest fit as `(Recommended)` and give a one-sentence rationale tied directly to the user's stated goal and workspace constraints.
-- **Treat negative constraints (`NOT X`) as first-class outputs.** Whenever the user rejects a close look-alike—or when a common default would betray their intent—explicitly record it as an anti-pattern (for example, "`Progressive Disclosure`, explicitly NOT a multi-step wizard" or "`Optimistic UI + Undo Toast`, explicitly NOT blocking confirmation modals"). Explicit exclusions keep downstream execution from drifting back toward generic defaults.
-- **Optional visual or motion micro-preview (opt-in only).** Public source links are the default for illustrating terms, and sessions stay chat-only by default. Only when scouting an ambiguous visual, spatial, or motion feel where static references still leave doubt (such as spring physics vs. ease-out tween, or scroll scrubbing vs. scroll snap), briefly offer: *"Want a quick side-by-side interactive preview of these feels before locking this in?"* If the user says yes, build a tiny 2–3 tile interactive comparison labeled with canonical terms, let them react, and resume grilling.
-- **Stop once intent is sharp.** Most sessions converge in **2–5 focused rounds**. Stop grilling as soon as the core vocabulary, key anti-patterns, build-vs.-reuse choices, and primary architectural or UX branches are settled; leave low-stakes implementation defaults for execution.
-
-## Phase 4: Top-10% Best-Practice Deepening & Crystallized Brief
+## Phase 4: Top-10% Best-Practice Deepening & Interactive Crystallized Brief
 
 ### Step 4A: Active Best-Practice Search (Top-10% Craft Bar)
 
-Before emitting the brief or pinning down an implementation plan, **do not rely on model memory alone**. Take the now-locked canonical terms, chosen stack/libraries, and target use case, and run **1–3 targeted live web searches** hunting for authoritative domain best practices, official architecture/HIG/RFC guides, production invariants, performance or correctness budgets, and subtle pitfalls (for example: `"<locked term>" "<stack>" production best practices` or respected practitioner engineering writeups).
+Before locking the brief or pinning down an implementation plan, **do not rely on model memory alone**. Take the now-locked canonical terms, chosen stack/libraries, and target use case, and run **1–3 targeted live web searches** hunting for authoritative domain best practices, official architecture/HIG/RFC guides, production invariants, performance or correctness budgets, and subtle pitfalls.
 
-*Why:* Unassisted AI planning produces median, generic blueprints. Searching domain best practices *after* locking the exact canonical vocabulary surfaces the specific craft details—interruptibility, accessibility semantics, idempotency lifecycles, point-in-time invariants, edge-case guards—that lift the implementation plan into the **top 10%**. *(If live search is unavailable in the host harness, explicitly mark the craft standards as recall-based and list 2–3 exact queries to verify before implementation.)*
+*Why:* Unassisted AI planning produces average, generic blueprints. Searching domain best practices *after* locking exact canonical vocabulary surfaces the specific craft standards—interruptibility, accessibility semantics, idempotency lifecycles, point-in-time invariants, edge-case guards—that elevate the plan into the **top 10%**. *(If web search is unavailable, explicitly flag craft standards as recall-based and list 2–3 exact queries to verify before implementation.)*
 
-### Step 4B: Emit the Crystallized Brief
+### Step 4B: Transform the Living Board into the Interactive Crystallized Brief
 
-Emit a compact **Crystallized Brief** directly in chat using this structure so every researched craft standard and canonical term carries cleanly into planning or downstream skills:
+Update the **same living `crystallize-board.html`** into the complete **Interactive Crystallized Brief**:
+- Hide `#active-stage`, unhide `#brief-stage` and `#copy-brief-btn`, and update `#phase-pill` to `Phase 4 · Crystallized Brief`.
+- Retain the **winning playable demos** alongside **Goal & Constraints**, **Top-10% Best Practices & Craft Standards (Researched)** with verified public links, **Explicit Anti-Patterns (`NOT X`)**, **Prior Art & Selected Solutions**, **Inspectable Example Files**, **Resolved Decisions**, and **Vocabulary Unlocked** cards (definition + common usage + verified public link).
+- Populate `#crystallize-brief-md` with the clean Markdown version of the brief so the user can copy it in one click.
 
-```markdown
-## Crystallized Brief: <Title>
-
-**Goal & Constraints:** <1–2 sentences summarizing confirmed outcome and hard constraints>
-
-### Locked Vocabulary & Patterns
-- **`<Canonical Term>`** — <concise definition + concrete behavior locked in here> ([Reference](https://...))
-
-### Top-10% Best Practices & Craft Standards (Researched)
-- **<Craft Standard / Invariant>:** <specific domain best practice found via live search that elevates execution above an average plan, and how to apply it here> ([Source](https://...))
-
-### Explicit Anti-Patterns (NOT This)
-- **NOT `<Rejected / Trap Term>`** — <what to avoid and why>
-
-### Prior Art, Benchmarks & Existing Solutions
-- **Benchmark:** <real-world product or public reference> — borrow: <specific trait> ([Link](https://...))
-- **Selected libraries / standards:** `<tool/lib/primitive>` — <role> *(or native/bespoke + reason)*
-
-### Resolved Decisions
-1. **<Decision Axis>:** <Chosen option> *(brief rationale)*
-
-### Vocabulary Unlocked *(for newly introduced terms)*
-- **`<Term>`** — *Definition:* <clear definition>. *Common usage:* <how teams typically use it>. *Example:* <[Public Source](https://...)>.
-```
-
-**Ephemeral by default, persistent on request.** Do not write files to disk unprompted. Right after emitting the brief, ask whether the user would like to:
+Post a **compact summary** in chat linking the finalized `crystallize-board.html`. Keep the brief **ephemeral by default** (do not write workspace files unprompted), and ask whether the user wants to:
 1. Proceed directly into planning or implementation (or hand off to a specialized downstream skill), or
-2. Save the brief as a markdown file in the workspace (such as `crystallize-brief.md` or a path they choose) for reuse in another session.
+2. Save a standalone `crystallize-brief.md` (or copy of `crystallize-board.html`) into the workspace for reuse across sessions.
 
 ## Guardrails
 
-- **No buzzword soup:** Cap every confirmation round at 2–4 sharp options; never overwhelm the user with a wall of jargon.
-- **Explain every term completely with public sources:** Whenever introducing a canonical term, state its clear definition, common practitioner usage, and a concrete public example with a verified link rather than vague hand-waving or throwaway generated examples.
-- **Beat median AI plans with active best-practice search:** Before finalizing a brief or implementation plan, actively search domain best practices so the resulting plan embodies top-10% craft instead of average unassisted defaults.
-- **Clean verified links only:** Include only canonical public URLs confirmed via live search (never fabricate deep links or paste opaque search-engine redirect blobs); disclose clearly if web search is unavailable.
-- **No asking what the repo already answers:** Check workspace files first, and stop grilling once remaining choices are safe execution defaults.
-- **No unrequested implementation:** Keep discovery cleanly separated from editing code until the brief is confirmed.
+- **Visual-first every time:** Always render and update `crystallize-board.html` before asking each decision; never dump walls of unfamiliar terms in direct chat.
+- **Real playable demos & example files:** Every option card must include a genuinely interactive demo and inspectable example file/snippet—zero static placeholders, zero broken `<img>` tags, zero non-allowlisted CDNs.
+- **Full public-source term grounding:** Every introduced term includes its clear definition, common practitioner usage, and a verified public reference link.
+- **Beat median AI plans with active best-practice search:** Always run targeted domain best-practice searches in Phase 4A before locking the brief so downstream execution hits top-10% craft.
+- **Clean verified links only:** Emit canonical public URLs confirmed via live search (never fabricate deep links or paste opaque search-engine redirect blobs); disclose clearly if web search is unavailable.
+- **Inspect first, act only on confirmation:** Check workspace files before asking, and never write production code until the Crystallized Brief is confirmed.

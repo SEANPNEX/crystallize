@@ -47,3 +47,12 @@ Explicitly check whether the user needs hard guards against these silent analyti
 - **NOT vector-only search on exact identifiers:** pure semantic embeddings routinely miss exact tickers, clause numbers, SKUs, and legal entity names.
 - **NOT frictionless backtest illusions:** ignoring transaction costs, slippage, liquidity constraints, or rebalancing lag inflates simulated performance.
 - **NOT misleading chart optics:** dual-axis charts with arbitrary scales, truncated baselines on bar charts, or decorative 3D visuals distort magnitude.
+
+## Interactive Board Demo & Example-File Blueprints
+
+Let the user observe subtle data and analytical pitfalls live on `crystallize-board.html`:
+
+- **Time & data semantics:** Render an interactive mini-dataset with a toggle between `Point-in-Time (AS-OF)` and `Latest-Restated Snapshot`, highlighting in real time how a revised filing leaks future information into an earlier signal date.
+- **Search & retrieval:** Provide a live mini search box pre-seeded with an exact identifier/ticker (e.g., `301395.SZ` or `Clause 4.2(b)`) plus a semantic query so the user can test `Pure Lexical (BM25)` vs. `Pure Vector` vs. `Hybrid Search (BM25 + Dense + RRF)` side by side.
+- **Analytical visual grammar:** Render an interactive inline SVG toggle comparing `Small Multiples` (shared scale, zero distortion) vs. a misleading `Dual-Axis` chart or showing `Direct-Labeled Bridge / Waterfall` variance decomposition.
+- **Inserted example files:** Embed concrete, copyable artifacts (`asof-join.sql`, `hybrid-rrf.py`, `schema-contract.json`, or a real query/notebook excerpt from the user's workspace) alongside labeled inline SVG pipeline diagrams.
