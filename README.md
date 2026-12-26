@@ -48,8 +48,8 @@ The core [SKILL.md](SKILL.md) stays lean and domain-agnostic. Only the board blu
 
 | File | Role & Focus Areas |
 | --- | --- |
-| [`assets/board-template.html`](assets/board-template.html) | Zero-CDN, CSP-safe living HTML board shell with light/dark theme sync, locked rail, live demo slots, tabbed example-file drawers, SVG/base64 visual slots, and Copy Markdown Brief |
-| [`references/visual-board.md`](references/visual-board.md) | Side-pane vs. browser delivery rules, living-board lifecycle, whisper-light chat rule, image/SVG rules, and CSP/theme checklist |
+| [`assets/board-template.html`](assets/board-template.html) | Studio-grade zero-CDN, CSP-safe living HTML shell: flat hairline panels (zero nested cards), GPU sliding capsules, Compare/Focus view modes, authored keyline SVGs, `0 fps` idle-sleep spring reference demo, light/dark theme sync, and Copy Markdown Brief (`impeccable detect` clean) |
+| [`references/visual-board.md`](references/visual-board.md) | Side-pane vs. browser delivery rules, living-board lifecycle, whisper-light chat rule, craft floor & continuity standards, local design studio pairing, and CSP/theme checklist |
 | [`references/ui-motion.md`](references/ui-motion.md) | Surface & depth, motion physics, scroll choreography, pointer feedback, typography, plus playable motion/scroll sandbox blueprints |
 | [`references/product-ux.md`](references/product-ux.md) | Progressive disclosure, optimistic UI & undo, navigation topology, creation flows, plus clickable UX flow demo blueprints |
 | [`references/systems-architecture.md`](references/systems-architecture.md) | Sync topology, idempotency & outbox safety, retries & backpressure, storage shapes, plus interactive failure/retry simulator blueprints |

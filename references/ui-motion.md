@@ -54,10 +54,11 @@ Explicitly test whether the user wants to rule out these frequent failure modes:
 
 ## Interactive Board Demo & Visual Blueprints (Default Every Round)
 
-Render a real, tactile mini-sandbox on every Option Card in `crystallize-board.html` so the user feels the exact motion, scroll, or surface difference before deciding:
+Render a real, tactile mini-sandbox on every Option Panel in `crystallize-board.html` so the user feels the exact motion, scroll, or surface difference before deciding—avoiding naive linear tweens, toy placeholders, or idle CPU burn:
 
 - **Scroll choreography:** Embed an inner scrollable container (`height: 180px; overflow-y: auto`) where scrolling drives a live progress bar/card transform (`Scroll Scrubbing`), fires a one-shot reveal (`Scroll-Triggered Reveal`), or magnetically locks onto discrete stops (`Scroll Snap`).
-- **Motion physics:** Wire a clickable toggle/drawer/button that users can rapidly spam mid-flight to compare velocity-preserving interruptible `Spring Physics` (requestAnimationFrame spring solver) against `Asymmetric Ease-Out Tween` and `Zero-Latency Snap`.
-- **Surface & typography:** Place interactive cards over a subtle textured/grid backdrop with a live contrast indicator comparing `Flat Hairline Craft`, `Elevated Layered Cards`, and `Frosted Translucent Glass`.
+- **Motion physics & spatial continuity:** Wire a clickable toggle, segmented control, or drawer that users can rapidly interrupt mid-flight to compare damped `Spring Physics` (sub-stepped `requestAnimationFrame` spring solver with strict `0 fps` idle sleep) against custom-curve `Asymmetric Ease-Out` (`cubic-bezier(0.23, 1, 0.32, 1)`), shared GPU sliding capsules (`cubic-bezier(0.32, 0.72, 0, 1)`), and `Zero-Latency Snap`.
+- **Surface, material & telemetry:** Place interactive surfaces over a subtle patterned backdrop with live contrast readouts comparing `Flat Hairline Craft`, `Elevated Layered Cards`, and `Frosted Translucent Glass` (no CSS dark-glow halos or nested bordered cards).
+- **Leverage installed frontend skills & local studios:** When curated frontend skills (`animate`, `dashboard-craft`, `ui-styling`, `glisse`, `emil-design-eng`, `impeccable`) or a local design template catalog (such as `~/workspace/frontend_design/INDEX.md`) exist in the environment, draw proven interactive demo mechanics, HiDPI Canvas2D/SVG primitives, and verified palettes directly from them.
 - **Inserted example files:** Attach concise, copyable snippets (`scroll-scrub.css`, `spring-drawer.tsx`, `tokens.css`) or a real excerpt from the user's stylesheet/component showing the before/after integration point.
-- **Raster images (moodboards only):** Use crisp DOM/CSS/SVG demos by default; call `image-generator` (embedded as base64 data URI) only when comparing rich visual/aesthetic moodboards where raster texture genuinely guides taste.
+- **Raster images (moodboards only):** Use crisp DOM/CSS/SVG/Canvas demos by default; call `image-generator` (embedded as base64 data URI) only when comparing rich visual/aesthetic moodboards where raster texture genuinely guides taste.

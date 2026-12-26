@@ -4,122 +4,519 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crystallize — Interactive Discovery Board</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,16 16,30 4,16' fill='%232563eb'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 27,16 16,29 5,16' fill='none' stroke='%23216ce0' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23216ce0'/%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    /* Standalone browser fallback ONLY (never overrides Antigravity injected :root tokens) */
+    /* Standalone browser fallback ONLY — never declares tokens on :root so Antigravity host tokens win untouched */
     html[data-standalone="true"] {
-      --background: #f8fafc;
+      --background: #f5f6f8;
       --content: #ffffff;
       --card: #ffffff;
-      --card-border: #e2e8f0;
-      --border: #cbd5e1;
-      --foreground: #0f172a;
-      --muted-foreground: #475569;
-      --primary: #2563eb;
+      --card-border: rgba(17, 18, 20, 0.09);
+      --border: rgba(17, 18, 20, 0.16);
+      --foreground: #111214;
+      --muted-foreground: #5c6472;
+      --primary: #216ce0;
       --primary-foreground: #ffffff;
-      --secondary: #f1f5f9;
-      --secondary-foreground: #0f172a;
-      --accent: #eff6ff;
-      --link: #1d4ed8;
-      --success: #15803d;
+      --secondary: #f2f4f7;
+      --secondary-foreground: #111214;
+      --accent: rgba(33, 108, 224, 0.12);
+      --link: #1d5bd6;
+      --success: #146c43;
       --warning: #b45309;
-      --error: #b91c1c;
-      --chart-1: #2563eb;
+      --error: #b4281e;
+      --chart-1: #216ce0;
       --chart-2: #0d9488;
       --chart-3: #d97706;
+      --cz-elev: 0 10px 30px rgba(17, 18, 20, 0.045), 0 1px 2px rgba(17, 18, 20, 0.04);
     }
     @media (prefers-color-scheme: dark) {
-      html[data-standalone="true"] {
-        --background: #0b1120;
-        --content: #111827;
-        --card: #131c2e;
-        --card-border: #243045;
-        --border: #334155;
-        --foreground: #f1f5f9;
-        --muted-foreground: #94a3b8;
-        --primary: #60a5fa;
-        --primary-foreground: #0b1120;
-        --secondary: #1e293b;
-        --secondary-foreground: #e2e8f0;
-        --accent: #172554;
-        --link: #93c5fd;
-        --success: #4ade80;
-        --warning: #fbbf24;
-        --error: #f87171;
-        --chart-1: #60a5fa;
+      html[data-standalone="true"]:not([data-theme="light"]) {
+        --background: #0b0c0f;
+        --content: #101216;
+        --card: #13161c;
+        --card-border: rgba(255, 255, 255, 0.09);
+        --border: rgba(255, 255, 255, 0.17);
+        --foreground: #f2f4f7;
+        --muted-foreground: #98a0ae;
+        --primary: #6ea8fe;
+        --primary-foreground: #0b0c0f;
+        --secondary: #181c24;
+        --secondary-foreground: #e5e8ef;
+        --accent: rgba(110, 168, 254, 0.16);
+        --link: #8ab4f8;
+        --success: #3dd68c;
+        --warning: #f5b942;
+        --error: #ff8a80;
+        --chart-1: #6ea8fe;
         --chart-2: #2dd4bf;
-        --chart-3: #fbbf24;
+        --chart-3: #f5b942;
+        --cz-elev: none;
       }
+    }
+    html[data-standalone="true"][data-theme="dark"] {
+      --background: #0b0c0f;
+      --content: #101216;
+      --card: #13161c;
+      --card-border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.17);
+      --foreground: #f2f4f7;
+      --muted-foreground: #98a0ae;
+      --primary: #6ea8fe;
+      --primary-foreground: #0b0c0f;
+      --secondary: #181c24;
+      --secondary-foreground: #e5e8ef;
+      --accent: rgba(110, 168, 254, 0.16);
+      --link: #8ab4f8;
+      --success: #3dd68c;
+      --warning: #f5b942;
+      --error: #ff8a80;
+      --chart-1: #6ea8fe;
+      --chart-2: #2dd4bf;
+      --chart-3: #f5b942;
+      --cz-elev: none;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; overflow-x: clip; }
     body {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
       margin: 0;
       background: var(--background);
       color: var(--foreground);
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.875rem;
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      caret-color: var(--primary);
+      overflow-x: clip;
+      transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
     }
-    .cz-shell { max-width: 1120px; margin: 0 auto; padding: 20px 20px 44px; display: flex; flex-direction: column; gap: 18px; }
-    .cz-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .cz-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
-    .cz-subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
-    .cz-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--secondary); color: var(--foreground); border: 1px solid var(--card-border); }
-    .cz-badge--rec { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
-    .cz-badge--lock { border-color: var(--success); color: var(--success); background: transparent; }
-    .cz-badge--not { border-color: var(--error); color: var(--error); background: transparent; }
 
-    .cz-rail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--card-border); }
-    .cz-rail-label { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin-right: 4px; }
+    ::selection { background: var(--accent); color: var(--foreground); }
+    * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    button, a, summary { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
     .cz-hidden { display: none !important; }
+    .cz-standalone-only { display: none; }
+    html[data-standalone="true"] .cz-standalone-only { display: inline-flex; }
+    .cz-nums { font-variant-numeric: tabular-nums; }
+    .cz-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .cz-icon { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; }
 
-    .cz-stage-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
-    .cz-stage-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted-foreground); }
+    /* ── Shell & Header ───────────────────────────────────── */
+    .cz-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .cz-shell > * { min-width: 0; max-width: 100%; }
+    .cz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .cz-header > div { min-width: 0; max-width: 100%; }
+    .cz-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.028em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .cz-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+      max-width: 65ch;
+    }
+    .cz-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .cz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .cz-card { min-width: 0; background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .cz-card--rec { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
-    .cz-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .cz-term { margin: 0; font-size: 16px; font-weight: 700; }
+    /* ── Shared GPU Sliding Capsule Control ───────────────── */
+    .cz-segmented {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--secondary);
+      border: 1px solid var(--card-border);
+      user-select: none;
+    }
+    .cz-capsule {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transform-origin: top left;
+      z-index: 0;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+    }
+    .cz-seg-btn {
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      transition: color 150ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    .cz-seg-btn[aria-selected="true"],
+    .cz-seg-btn[aria-pressed="true"] {
+      color: var(--foreground);
+    }
+    .cz-seg-btn:active, .cz-btn:active { transform: scale(0.97); }
 
-    .cz-demo-stage { background: var(--background); border: 1px dashed var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .cz-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
-    .cz-live-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary); }
+    .cz-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    .cz-btn--primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: transparent;
+    }
 
-    .cz-diagram { margin: 0; background: var(--background); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; overflow-x: auto; }
-    .cz-diagram svg, .cz-diagram img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
-    .cz-diagram figcaption { margin-top: 8px; font-size: 12px; color: var(--muted-foreground); text-align: center; }
+    .cz-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+      background: var(--secondary);
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+    .cz-pill--rec { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+    .cz-pill--lock { background: transparent; border-color: var(--success); color: var(--success); }
+    .cz-pill--not { background: transparent; border-color: var(--error); color: var(--error); }
 
-    .cz-meta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-    .cz-meta p { margin: 0; overflow-wrap: break-word; }
-    .cz-meta strong { color: var(--foreground); }
+    /* ── Locked Decisions Rail ────────────────────────────── */
+    .cz-rail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+    }
+    .cz-rail-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-right: 4px;
+    }
+
+    /* ── Active Decision Stage ────────────────────────────── */
+    .cz-stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .cz-stage-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: -0.018em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .cz-stage-lead {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+      max-width: 65ch;
+      overflow-wrap: anywhere;
+    }
+
+    .cz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+    }
+    .cz-grid[data-layout="focus"] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cz-grid[data-layout="focus"] .cz-option:not([data-focused="true"]) {
+      display: none;
+    }
+
+    /* ── Flat Hairline Option Panel (Zero Nested Cards) ───── */
+    .cz-option {
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--cz-elev, none);
+      transition: border-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+    .cz-option--rec {
+      border-color: var(--primary);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cz-grid[data-layout="compare"]:has(.cz-option:hover) .cz-option:not(:hover) {
+        opacity: 0.84;
+      }
+      .cz-option:hover { border-color: var(--border); }
+      .cz-option--rec:hover { border-color: var(--primary); }
+      .cz-btn:hover { border-color: var(--foreground); }
+      .cz-btn--primary:hover { opacity: 0.92; border-color: transparent; }
+    }
+
+    .cz-option-head {
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cz-term {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Recessed tonal bay separated strictly by 1px hairline — never a bordered nested card */
+    .cz-demo-bay {
+      padding: 14px 18px 16px;
+      background: var(--background);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .cz-bay-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+    .cz-bay-tag {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Reference interruptible spring toggle demo */
+    .cz-spring-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cz-switch-track {
+      position: relative;
+      width: 56px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+    .cz-switch-track[aria-checked="true"] {
+      background: var(--primary);
+      border-color: transparent;
+    }
+    .cz-switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--card);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .cz-visual-bay {
+      margin: 0;
+      padding: 14px 18px;
+      border-top: 1px solid var(--card-border);
+      background: var(--card);
+      overflow-x: auto;
+    }
+    .cz-visual-bay svg, .cz-visual-bay img {
+      display: block;
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .cz-visual-bay figcaption {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      text-align: center;
+    }
+
+    .cz-meta-bay {
+      padding: 14px 18px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+    .cz-meta-bay p {
+      margin: 0;
+      max-width: 65ch;
+      overflow-wrap: anywhere;
+    }
     .cz-muted { color: var(--muted-foreground); }
 
-    .cz-file-viewer { border: 1px solid var(--card-border); border-radius: 10px; background: var(--background); overflow: hidden; }
-    .cz-file-viewer summary { cursor: pointer; padding: 8px 12px; font-size: 12px; font-weight: 600; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .cz-file-viewer summary::-webkit-details-marker { display: none; }
-    .cz-file-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); background: var(--secondary); }
-    .cz-tab-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; }
-    .cz-tab-btn, .cz-btn { cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); transition: transform 120ms ease, opacity 120ms ease; }
-    .cz-tab-btn[aria-selected="true"], .cz-btn--primary { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
-    .cz-btn:active, .cz-tab-btn:active { transform: scale(0.97); }
-    .cz-pre { margin: 0; padding: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; line-height: 1.5; color: var(--foreground); }
+    /* Hairline-separated Example File Inspector */
+    .cz-code-bay {
+      border-top: 1px solid var(--card-border);
+      background: var(--background);
+    }
+    .cz-code-bay summary {
+      cursor: pointer;
+      padding: 10px 18px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cz-code-bay summary::-webkit-details-marker { display: none; }
+    .cz-code-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 18px;
+      border-top: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--card-border);
+      background: var(--secondary);
+    }
+    .cz-pre {
+      margin: 0;
+      padding: 14px 18px;
+      overflow-x: auto;
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: var(--foreground);
+    }
 
-    .cz-links { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-    .cz-link-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--secondary); color: var(--link); text-decoration: none; }
-    .cz-link-chip:hover { text-decoration: underline; }
+    .cz-links-bay {
+      padding: 12px 18px;
+      border-top: 1px solid var(--card-border);
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cz-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--link);
+      text-decoration: none;
+      text-underline-offset: 3px;
+    }
+    .cz-link:hover { text-decoration: underline; }
 
-    .cz-brief { display: flex; flex-direction: column; gap: 16px; }
-    .cz-section { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; }
-    .cz-section h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
-    .cz-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .cz-nums { font-variant-numeric: tabular-nums; }
+    /* ── Phase 4 Interactive Crystallized Brief ───────────── */
+    .cz-brief {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--cz-elev, none);
+    }
+    .cz-brief-block {
+      padding: 18px 20px;
+    }
+    .cz-brief-block + .cz-brief-block {
+      border-top: 1px solid var(--card-border);
+    }
+    .cz-brief-block h2 {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+      font-weight: 650;
+      letter-spacing: -0.018em;
+    }
+    .cz-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+    .cz-list li { max-width: 65ch; }
 
-    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    @media (max-width: 640px) {
+      .cz-shell { padding: 16px 14px 40px; }
+      .cz-grid { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .cz-option, .cz-btn, .cz-seg-btn, .cz-switch-track {
+        transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      }
+      .cz-btn:active, .cz-seg-btn:active { transform: none; }
     }
   </style>
 </head>
@@ -131,91 +528,127 @@
         <h1 class="cz-title">{{SESSION_TITLE}}</h1>
         <p class="cz-subtitle">{{SESSION_SUBTITLE}}</p>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="cz-badge" id="phase-pill">Round 1 · Scouting</span>
-        <!-- Unhide in Phase 4 when #crystallize-brief-md is populated -->
-        <button type="button" class="cz-btn cz-btn--primary cz-hidden" id="copy-brief-btn" data-copy-target="crystallize-brief-md">Copy Markdown Brief</button>
+      <div class="cz-toolbar">
+        <span class="cz-pill cz-mono" id="phase-pill">Round 1 · Scouting</span>
+
+        <!-- Layout Mode Sliding Capsule -->
+        <div class="cz-segmented" role="tablist" aria-label="Board layout" data-capsule-group="layout">
+          <button type="button" class="cz-seg-btn" role="tab" aria-selected="true" data-layout-mode="compare">Compare</button>
+          <button type="button" class="cz-seg-btn" role="tab" aria-selected="false" data-layout-mode="focus">Focus</button>
+        </div>
+
+        <!-- Standalone Browser Theme Switcher (hidden inside Antigravity) -->
+        <div class="cz-segmented cz-standalone-only" role="tablist" aria-label="Color theme" data-capsule-group="theme">
+          <button type="button" class="cz-seg-btn" role="tab" aria-selected="true" data-theme-set="light">Light</button>
+          <button type="button" class="cz-seg-btn" role="tab" aria-selected="false" data-theme-set="dark">Dark</button>
+        </div>
+
+        <!-- Unhide in Phase 4 once #crystallize-brief-md is populated -->
+        <button type="button" class="cz-btn cz-btn--primary cz-hidden" id="copy-brief-btn" data-copy-target="crystallize-brief-md">
+          <svg class="cz-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
+          <span>Copy Markdown Brief</span>
+        </button>
       </div>
     </header>
 
     <!-- LOCKED DECISIONS & ANTI-PATTERNS RAIL (remove cz-hidden starting Round 2) -->
     <section class="cz-rail cz-hidden" id="locked-rail" aria-label="Locked decisions and anti-patterns">
-      <span class="cz-rail-label">Locked:</span>
-      <!-- Example chips:
-      <span class="cz-badge cz-badge--lock">✓ Scroll: Scroll Scrubbing</span>
-      <span class="cz-badge cz-badge--not">✕ NOT Scroll-Jacking</span>
+      <span class="cz-rail-label">Locked</span>
+      <!-- Example chips using consistent 14px keyline SVGs:
+      <span class="cz-pill cz-pill--lock"><svg class="cz-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>Scroll: Scroll Scrubbing</span>
+      <span class="cz-pill cz-pill--not"><svg class="cz-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg>NOT Scroll-Jacking</span>
       -->
     </section>
 
-    <!-- ACTIVE DECISION STAGE (replace each round; hide or archive in Phase 4) -->
+    <!-- ACTIVE DECISION STAGE (replace each round; hide in Phase 4) -->
     <section id="active-stage">
       <div class="cz-stage-head">
-        <h2>{{DECISION_AXIS_TITLE}}</h2>
-        <p>{{DECISION_AXIS_QUESTION}}</p>
+        <div>
+          <h2 class="cz-stage-title">{{DECISION_AXIS_TITLE}}</h2>
+          <p class="cz-stage-lead">{{DECISION_AXIS_QUESTION}}</p>
+        </div>
+
+        <!-- Focus Mode Option Selector (revealed automatically in Focus mode) -->
+        <div class="cz-segmented cz-hidden" id="focus-picker" role="tablist" aria-label="Select option to inspect" data-capsule-group="focus">
+          <button type="button" class="cz-seg-btn" role="tab" aria-selected="true" data-focus-index="0">Option A</button>
+        </div>
       </div>
 
-      <div class="cz-grid" style="margin-top:14px;">
-        <!-- OPTION CARD A (duplicate for 2-4 options; mark recommended with cz-card--rec) -->
-        <article class="cz-card cz-card--rec">
-          <div class="cz-card-top">
+      <div class="cz-grid" id="options-grid" data-layout="compare">
+        <!-- OPTION PANEL A (duplicate for 2-4 options; mark recommended with cz-option--rec) -->
+        <article class="cz-option cz-option--rec" data-option-index="0" data-focused="true">
+          <div class="cz-option-head">
             <h3 class="cz-term">Option A — {{CANONICAL_TERM_A}}</h3>
-            <span class="cz-badge cz-badge--rec">Recommended</span>
+            <span class="cz-pill cz-pill--rec">
+              <svg class="cz-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>
+              Recommended
+            </span>
           </div>
 
-          <!-- 1. PLAYABLE INTERACTIVE DEMO (replace with a real domain-specific interactive demo) -->
-          <div class="cz-demo-stage" aria-label="Interactive demo for Option A">
-            <div class="cz-demo-bar">
-              <span class="cz-live-tag">Live Demo</span>
-              <span id="demo-a-status" class="cz-nums">State: idle</span>
+          <!-- 1. INTERACTIVE DEMO BAY (replace with domain-specific live demo; keep 0 fps idle sleep) -->
+          <div class="cz-demo-bay" aria-label="Interactive demo for Option A">
+            <div class="cz-bay-bar">
+              <span class="cz-bay-tag">Interactive Demo</span>
+              <span id="demo-a-status" class="cz-mono cz-nums">Idle · 0 fps</span>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="cz-btn cz-btn--primary" id="demo-a-trigger">Try interaction</button>
-              <span class="cz-muted" style="font-size:12px;">Click to feel state feedback directly.</span>
+            <div class="cz-spring-row">
+              <button type="button" class="cz-switch-track" id="demo-a-switch" role="switch" aria-checked="false" aria-label="Toggle spring physics demo">
+                <span class="cz-switch-thumb" id="demo-a-thumb"></span>
+              </button>
+              <span class="cz-muted" style="font-size:0.75rem;">Click rapidly to test mid-flight spring interruptibility and 0 fps idle sleep.</span>
             </div>
           </div>
 
-          <!-- 2. OPTIONAL DIAGRAM / IMAGE SLOT (inline SVG or data:image/*;base64,... only) -->
-          <figure class="cz-diagram">
-            <svg viewBox="0 0 360 72" width="360" height="72" role="img" aria-label="Architecture flow schematic">
-              <rect x="8" y="16" width="96" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
-              <text x="56" y="40" text-anchor="middle" fill="currentColor" font-size="12">Input</text>
-              <line x1="104" y1="36" x2="142" y2="36" stroke="currentColor" stroke-width="1.5" />
-              <rect x="142" y="16" width="104" height="40" rx="8" fill="none" stroke="var(--primary)" stroke-width="2" />
-              <text x="194" y="40" text-anchor="middle" fill="currentColor" font-size="12">Pattern</text>
-              <line x1="246" y1="36" x2="284" y2="36" stroke="currentColor" stroke-width="1.5" />
-              <rect x="284" y="16" width="68" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" />
-              <text x="318" y="40" text-anchor="middle" fill="currentColor" font-size="12">Result</text>
+          <!-- 2. DIAGRAM / VISUAL BAY (inline SVG or data:image/*;base64,... only) -->
+          <figure class="cz-visual-bay">
+            <svg viewBox="0 0 380 76" width="380" height="76" role="img" aria-label="Mechanism flow schematic">
+              <rect x="10" y="18" width="96" height="40" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+              <text x="58" y="42" text-anchor="middle" fill="currentColor" font-size="12">Trigger</text>
+              <line x1="106" y1="38" x2="140" y2="38" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" />
+              <polyline points="135,33 141,38 135,43" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="142" y="18" width="110" height="40" rx="8" fill="none" stroke="var(--primary)" stroke-width="1.75" />
+              <text x="197" y="42" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">Mechanism</text>
+              <line x1="252" y1="38" x2="286" y2="38" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" />
+              <polyline points="281,33 287,38 281,43" fill="none" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="288" y="18" width="82" height="40" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+              <text x="329" y="42" text-anchor="middle" fill="currentColor" font-size="12">Outcome</text>
             </svg>
-            <figcaption>Replace with a mechanism-focused diagram or base64 reference image.</figcaption>
+            <figcaption>Replace with a labeled mechanism diagram or base64 reference image.</figcaption>
           </figure>
 
-          <!-- 3. DEFINITION & COMMON USAGE -->
-          <div class="cz-meta">
+          <!-- 3. DEFINITION, COMMON USAGE & TRADE-OFF -->
+          <div class="cz-meta-bay">
             <p><strong>Definition:</strong> {{PLAIN_LANGUAGE_DEFINITION}}</p>
             <p><strong>Common usage:</strong> {{PRACTITIONER_USAGE}}</p>
             <p><strong>Existing solution &amp; trade-off:</strong> {{LIBRARY_OR_PRIMITIVE}} <span class="cz-muted">({{WHEN_TO_SKIP}})</span></p>
           </div>
 
-          <!-- 4. INSPECTABLE EXAMPLE FILE (or real workspace snippet) -->
-          <details class="cz-file-viewer" data-file-tabs>
+          <!-- 4. INSPECTABLE EXAMPLE FILE (or real workspace excerpt) -->
+          <details class="cz-code-bay" data-file-tabs>
             <summary>
-              <span>Example File: <code>{{EXAMPLE_FILENAME}}</code></span>
-              <span class="cz-muted">Toggle snippet</span>
+              <span>Example File · <code class="cz-mono">{{EXAMPLE_FILENAME}}</code></span>
+              <span class="cz-muted">Inspect</span>
             </summary>
-            <div class="cz-file-tabs">
-              <div class="cz-tab-strip" role="tablist">
-                <button type="button" class="cz-tab-btn" role="tab" aria-selected="true" data-tab-panel="file-a-1">{{EXAMPLE_FILENAME}}</button>
+            <div class="cz-code-bar">
+              <div class="cz-segmented" role="tablist" data-capsule-group="files-a">
+                <button type="button" class="cz-seg-btn" role="tab" aria-selected="true" data-tab-panel="file-a-1">{{EXAMPLE_FILENAME}}</button>
               </div>
-              <button type="button" class="cz-btn" data-copy-target="file-a-1-code">Copy</button>
+              <button type="button" class="cz-btn" data-copy-target="file-a-1-code">
+                <svg class="cz-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v7A1.5 1.5 0 0 0 3.5 12H5"/></svg>
+                <span>Copy</span>
+              </button>
             </div>
             <div id="file-a-1" role="tabpanel">
-              <pre class="cz-pre"><code id="file-a-1-code">{{CONCRETE_EXAMPLE_CODE_OR_WORKSPACE_SNIPPET}}</code></pre>
+              <pre class="cz-pre cz-mono"><code id="file-a-1-code">{{CONCRETE_EXAMPLE_CODE_OR_WORKSPACE_SNIPPET}}</code></pre>
             </div>
           </details>
 
           <!-- 5. VERIFIED PUBLIC LINKS -->
-          <div class="cz-links">
-            <a class="cz-link-chip" href="{{VERIFIED_PUBLIC_URL}}" target="_blank" rel="noopener noreferrer">{{PUBLIC_SOURCE_TITLE}} ↗</a>
+          <div class="cz-links-bay">
+            <a class="cz-link" href="{{VERIFIED_PUBLIC_URL}}" target="_blank" rel="noopener noreferrer">
+              <span>{{PUBLIC_SOURCE_TITLE}}</span>
+              <svg class="cz-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5H3.5v9h9V10"/><path d="M9.5 3.5h3v3"/><path d="M7.5 8.5 12.5 3.5"/></svg>
+            </a>
           </div>
         </article>
       </div>
@@ -223,32 +656,32 @@
 
     <!-- PHASE 4 INTERACTIVE CRYSTALLIZED BRIEF (unhide in Phase 4; hide #active-stage) -->
     <section id="brief-stage" class="cz-brief cz-hidden" aria-label="Crystallized Brief">
-      <div class="cz-section">
-        <h3>Goal &amp; Constraints</h3>
-        <p style="margin:0;font-size:13px;">{{GOAL_AND_CONSTRAINTS}}</p>
+      <div class="cz-brief-block">
+        <h2>Goal &amp; Constraints</h2>
+        <p style="margin:0;max-width:65ch;">{{GOAL_AND_CONSTRAINTS}}</p>
       </div>
-      <div class="cz-section">
-        <h3>Locked Vocabulary &amp; Playable Demos</h3>
-        <div class="cz-grid" id="brief-demos-grid">
-          <!-- Retain winning playable demos here so the final brief stays interactive -->
+      <div class="cz-brief-block">
+        <h2>Locked Vocabulary &amp; Playable Demos</h2>
+        <div class="cz-grid" id="brief-demos-grid" data-layout="compare">
+          <!-- Retain winning playable demos here so the finalized brief stays interactive -->
         </div>
       </div>
-      <div class="cz-section">
-        <h3>Top-10% Best Practices &amp; Craft Standards (Researched)</h3>
+      <div class="cz-brief-block">
+        <h2>Top-10% Best Practices &amp; Craft Standards (Researched)</h2>
         <ul class="cz-list">
-          <li><strong>{{CRAFT_STANDARD}}:</strong> {{ACTIONABLE_DETAIL}} (<a class="cz-link-chip" href="{{SOURCE_URL}}" target="_blank" rel="noopener noreferrer">{{SOURCE_TITLE}} ↗</a>)</li>
+          <li><strong>{{CRAFT_STANDARD}}:</strong> {{ACTIONABLE_DETAIL}} (<a class="cz-link" href="{{SOURCE_URL}}" target="_blank" rel="noopener noreferrer">{{SOURCE_TITLE}}</a>)</li>
         </ul>
       </div>
-      <div class="cz-section">
-        <h3>Explicit Anti-Patterns (NOT This)</h3>
+      <div class="cz-brief-block">
+        <h2>Explicit Anti-Patterns (NOT This)</h2>
         <ul class="cz-list">
-          <li><strong>NOT <code>{{REJECTED_TERM}}</code>:</strong> {{WHY_AVOID}}</li>
+          <li><strong>NOT <code class="cz-mono">{{REJECTED_TERM}}</code>:</strong> {{WHY_AVOID}}</li>
         </ul>
       </div>
-      <div class="cz-section">
-        <h3>Vocabulary Unlocked</h3>
+      <div class="cz-brief-block">
+        <h2>Vocabulary Unlocked</h2>
         <ul class="cz-list">
-          <li><strong><code>{{TERM}}</code>:</strong> {{DEFINITION}} — <em>Common usage:</em> {{USAGE}} (<a class="cz-link-chip" href="{{URL}}" target="_blank" rel="noopener noreferrer">{{SOURCE}} ↗</a>)</li>
+          <li><strong><code class="cz-mono">{{TERM}}</code>:</strong> {{DEFINITION}} — <em>Common usage:</em> {{USAGE}} (<a class="cz-link" href="{{URL}}" target="_blank" rel="noopener noreferrer">{{SOURCE}}</a>)</li>
         </ul>
       </div>
     </section>
@@ -260,58 +693,266 @@
 
   <script>
     (function () {
-      // Activate standalone light/dark tokens only when opened outside Antigravity
-      if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) {
+      var EASE_DRAWER = 'cubic-bezier(0.32, 0.72, 0, 1)';
+      var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+      var reduceMotion = function () {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      };
+
+      // Activate standalone tokens only when opened outside Antigravity
+      var isStandalone = !getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+      if (isStandalone) {
         document.documentElement.setAttribute('data-standalone', 'true');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
       }
 
-      // Registry for <canvas> redraw hooks on live Antigravity theme switches
+      // Theme hook registry for live <canvas> redraws
       window.__czThemeHooks = window.__czThemeHooks || [];
-      window.addEventListener('themechange', function () {
+      function fireThemeHooks() {
         window.__czThemeHooks.forEach(function (fn) { try { fn(); } catch (_) {} });
+      }
+      window.addEventListener('themechange', fireThemeHooks);
+
+      // Shared GPU sliding capsule (adapted from animate/templates/continuity.js)
+      window.__czAttachCapsule = function (container, itemSelector) {
+        if (!container) return { update: function () {} };
+        var capsule = container.querySelector(':scope > .cz-capsule');
+        if (!capsule) {
+          capsule = document.createElement('span');
+          capsule.className = 'cz-capsule';
+          capsule.setAttribute('aria-hidden', 'true');
+          container.prepend(capsule);
+        }
+        var currentRect = null;
+        var activeAnim = null;
+
+        function measure(el) {
+          var cr = container.getBoundingClientRect();
+          var er = el.getBoundingClientRect();
+          return { left: er.left - cr.left + container.scrollLeft, top: er.top - cr.top + container.scrollTop, width: Math.max(1, er.width), height: Math.max(1, er.height) };
+        }
+        function place(r) {
+          capsule.style.width = r.width + 'px';
+          capsule.style.height = r.height + 'px';
+          capsule.style.transform = 'translate3d(' + r.left + 'px, ' + r.top + 'px, 0)';
+          currentRect = r;
+        }
+        function update(target, immediate) {
+          if (!target) return;
+          var next = measure(target);
+          if (activeAnim) { activeAnim.cancel(); activeAnim = null; }
+          if (immediate || !currentRect || reduceMotion()) { place(next); return; }
+          var from = currentRect;
+          var dx = from.left - next.left;
+          var dy = from.top - next.top;
+          var sx = from.width / next.width;
+          var sy = from.height / next.height;
+          place(next);
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+          var midSx = Math.max(1.04, Math.min(1.16, (from.width + Math.abs(dx) * 0.2) / next.width));
+          activeAnim = capsule.animate([
+            { transform: 'translate3d(' + (next.left + dx) + 'px, ' + (next.top + dy) + 'px, 0) scale(' + sx + ', ' + sy + ')' },
+            { transform: 'translate3d(' + (next.left + dx * 0.35) + 'px, ' + next.top + 'px, 0) scale(' + midSx + ', 0.88)', offset: 0.42 },
+            { transform: 'translate3d(' + next.left + 'px, ' + next.top + 'px, 0) scale(1, 1)' }
+          ], { duration: 240, easing: EASE_DRAWER, fill: 'none' });
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(function () {
+            var active = container.querySelector('[aria-selected="true"], [aria-pressed="true"]');
+            if (active) update(active, true);
+          }).observe(container);
+        }
+        var initial = container.querySelector('[aria-selected="true"], [aria-pressed="true"]') || container.querySelector(itemSelector);
+        if (initial) update(initial, true);
+        return { update: update };
+      };
+
+      // Anti-ghosting container swap
+      window.__czSwapView = function (container, mutateFn) {
+        if (!container || reduceMotion()) { mutateFn(); return; }
+        container.getAnimations().forEach(function (a) { a.cancel(); });
+        var exit = container.animate([{ opacity: 1 }, { opacity: 0.15 }], { duration: 75, easing: EASE_OUT });
+        exit.finished.then(function () {
+          mutateFn();
+          container.animate([
+            { opacity: 0.08, transform: 'translateY(6px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ], { duration: 200, easing: EASE_DRAWER });
+        }).catch(function () {});
+      };
+
+      // Initialize all segmented capsules
+      var capsules = new Map();
+      document.querySelectorAll('[data-capsule-group]').forEach(function (group) {
+        capsules.set(group, window.__czAttachCapsule(group, '.cz-seg-btn'));
       });
 
-      // Copy-to-clipboard for example files and Markdown brief
-      document.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-copy-target]');
-        if (!btn) return;
-        var target = document.getElementById(btn.getAttribute('data-copy-target'));
-        if (!target) return;
-        var text = target.textContent || '';
-        var orig = btn.textContent;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            btn.textContent = 'Copied';
-            setTimeout(function () { btn.textContent = orig; }, 1400);
+      // Sync standalone theme capsule state
+      var themeGroup = document.querySelector('[data-capsule-group="theme"]');
+      if (isStandalone && themeGroup) {
+        var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        var activeThemeBtn = themeGroup.querySelector('[data-theme-set="' + curTheme + '"]');
+        themeGroup.querySelectorAll('[data-theme-set]').forEach(function (b) {
+          b.setAttribute('aria-selected', b === activeThemeBtn ? 'true' : 'false');
+        });
+        if (activeThemeBtn && capsules.get(themeGroup)) capsules.get(themeGroup).update(activeThemeBtn, true);
+      }
+
+      // Compare / Focus layout switching + Focus picker
+      var grid = document.getElementById('options-grid');
+      var focusPicker = document.getElementById('focus-picker');
+      function setFocusedOption(idx, immediate) {
+        if (!grid) return;
+        var cards = grid.querySelectorAll('.cz-option');
+        if (idx < 0 || idx >= cards.length) return;
+        cards.forEach(function (c, i) { c.setAttribute('data-focused', i === idx ? 'true' : 'false'); });
+        if (focusPicker) {
+          var btn = focusPicker.querySelector('[data-focus-index="' + idx + '"]');
+          focusPicker.querySelectorAll('[data-focus-index]').forEach(function (b) {
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
           });
+          if (btn && capsules.get(focusPicker)) capsules.get(focusPicker).update(btn, !!immediate);
+        }
+      }
+
+      document.addEventListener('click', function (e) {
+        // Layout toggle
+        var layoutBtn = e.target.closest('[data-layout-mode]');
+        if (layoutBtn && grid) {
+          var mode = layoutBtn.getAttribute('data-layout-mode');
+          var group = layoutBtn.closest('[data-capsule-group]');
+          group.querySelectorAll('[data-layout-mode]').forEach(function (b) {
+            b.setAttribute('aria-selected', b === layoutBtn ? 'true' : 'false');
+          });
+          if (capsules.get(group)) capsules.get(group).update(layoutBtn, false);
+          window.__czSwapView(grid, function () {
+            grid.setAttribute('data-layout', mode);
+            if (focusPicker) {
+              focusPicker.classList.toggle('cz-hidden', mode !== 'focus');
+              if (mode === 'focus') setFocusedOption(0, true);
+            }
+          });
+          return;
+        }
+
+        // Focus option picker
+        var focusBtn = e.target.closest('[data-focus-index]');
+        if (focusBtn && grid) {
+          var idx = parseInt(focusBtn.getAttribute('data-focus-index'), 10);
+          window.__czSwapView(grid, function () { setFocusedOption(idx, false); });
+          return;
+        }
+
+        // Standalone theme toggle
+        var themeBtn = e.target.closest('[data-theme-set]');
+        if (themeBtn && isStandalone) {
+          var nextTheme = themeBtn.getAttribute('data-theme-set');
+          var tGroup = themeBtn.closest('[data-capsule-group]');
+          tGroup.querySelectorAll('[data-theme-set]').forEach(function (b) {
+            b.setAttribute('aria-selected', b === themeBtn ? 'true' : 'false');
+          });
+          if (capsules.get(tGroup)) capsules.get(tGroup).update(themeBtn, false);
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          fireThemeHooks();
+          return;
+        }
+
+        // Example file tabs
+        var tab = e.target.closest('[data-tab-panel]');
+        if (tab) {
+          var root = tab.closest('[data-file-tabs]');
+          var tGrp = tab.closest('[data-capsule-group]');
+          var panelId = tab.getAttribute('data-tab-panel');
+          root.querySelectorAll('[data-tab-panel]').forEach(function (t) {
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          if (tGrp && capsules.get(tGrp)) capsules.get(tGrp).update(tab, false);
+          root.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
+            p.classList.toggle('cz-hidden', p.id !== panelId);
+          });
+          var copyBtn = root.querySelector('[data-copy-target]');
+          if (copyBtn) copyBtn.setAttribute('data-copy-target', panelId + '-code');
+          return;
+        }
+
+        // Copy button feedback
+        var copy = e.target.closest('[data-copy-target]');
+        if (copy) {
+          var target = document.getElementById(copy.getAttribute('data-copy-target'));
+          if (!target) return;
+          var label = copy.querySelector('span') || copy;
+          var orig = label.textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(target.textContent || '').then(function () {
+              label.textContent = 'Copied';
+              setTimeout(function () { label.textContent = orig; }, 1400);
+            });
+          }
         }
       });
 
-      // Multi-file tab switching inside example-file drawers
-      document.addEventListener('click', function (e) {
-        var tab = e.target.closest('[data-tab-panel]');
-        if (!tab) return;
-        var root = tab.closest('[data-file-tabs]');
-        if (!root) return;
-        var panelId = tab.getAttribute('data-tab-panel');
-        root.querySelectorAll('[data-tab-panel]').forEach(function (t) {
-          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      // Re-measure file tab capsule when <details> expands
+      document.querySelectorAll('details[data-file-tabs]').forEach(function (d) {
+        d.addEventListener('toggle', function () {
+          if (!d.open) return;
+          var g = d.querySelector('[data-capsule-group]');
+          var active = g && g.querySelector('[aria-selected="true"]');
+          if (g && active && capsules.get(g)) capsules.get(g).update(active, true);
         });
-        root.querySelectorAll('[role="tabpanel"]').forEach(function (p) {
-          p.classList.toggle('cz-hidden', p.id !== panelId);
-        });
-        var copyBtn = root.querySelector('[data-copy-target]');
-        if (copyBtn) copyBtn.setAttribute('data-copy-target', panelId + '-code');
       });
 
-      // Minimal template demo interaction (replace with real domain demos per option)
-      var trigger = document.getElementById('demo-a-trigger');
-      var status = document.getElementById('demo-a-status');
-      var count = 0;
-      if (trigger && status) {
-        trigger.addEventListener('click', function () {
-          count += 1;
-          status.textContent = 'State: active (' + count + ')';
+      // Keyboard shortcuts 1-4 in Focus mode (ignore when typing in inputs)
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (grid && grid.getAttribute('data-layout') === 'focus' && e.key >= '1' && e.key <= '4') {
+          setFocusedOption(parseInt(e.key, 10) - 1, false);
+        }
+      });
+
+      // Reference interruptible damped spring toggle with strict 0 fps idle sleep
+      var sw = document.getElementById('demo-a-switch');
+      var thumb = document.getElementById('demo-a-thumb');
+      var stat = document.getElementById('demo-a-status');
+      if (sw && thumb && stat) {
+        var pos = 0, vel = 0, targetPos = 0, rafId = 0, lastT = 0;
+        var TRAVEL = 26, K = 320, C = 24;
+        function paintThumb() {
+          var stretch = Math.min(0.16, Math.abs(vel) * 0.00045);
+          thumb.style.transform = 'translate3d(' + pos.toFixed(2) + 'px, 0, 0) scale(' + (1 + stretch).toFixed(3) + ', ' + (1 - stretch * 0.6).toFixed(3) + ')';
+        }
+        function step(ts) {
+          var dt = Math.min(0.032, lastT ? (ts - lastT) / 1000 : 0.016);
+          lastT = ts;
+          var force = (targetPos - pos) * K - vel * C;
+          vel += force * dt;
+          pos += vel * dt;
+          if (Math.abs(targetPos - pos) < 0.08 && Math.abs(vel) < 0.5) {
+            pos = targetPos;
+            vel = 0;
+            paintThumb();
+            rafId = 0;
+            lastT = 0;
+            stat.textContent = 'Idle · 0 fps';
+            return;
+          }
+          paintThumb();
+          rafId = requestAnimationFrame(step);
+        }
+        sw.addEventListener('click', function () {
+          var next = sw.getAttribute('aria-checked') !== 'true';
+          sw.setAttribute('aria-checked', next ? 'true' : 'false');
+          targetPos = next ? TRAVEL : 0;
+          if (reduceMotion()) {
+            pos = targetPos; vel = 0; paintThumb();
+            stat.textContent = 'Reduced · Static';
+            return;
+          }
+          stat.textContent = 'Active · Spring';
+          if (!rafId) { lastT = 0; rafId = requestAnimationFrame(step); }
         });
       }
     })();

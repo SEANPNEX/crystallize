@@ -47,11 +47,25 @@ Every Option Card on `#active-stage` should include:
 - **Embedding local or generated raster images:** Whenever inserting a workspace screenshot, UI mockup, or generated image, encode it cleanly as a **base64 data URI** (`data:image/png;base64,...` or `data:image/webp;base64,...`).
 - **When to call image generation (`image-generator` / `generate_image`):** Use raster image generation ONLY when comparing visual/aesthetic moodboards (e.g., editorial print vs. tactile hardware vs. glass aesthetics) where raster texture genuinely aids judgment. Skip it for UX flows, systems architecture, and data/quant rounds where playable DOM/SVG demos are sharper and faster.
 
+## Craft Floor & Continuity Standards
+
+Every generated `crystallize-board.html` should meet a crisp studio Operate/Read bar rather than looking like generic AI markup:
+
+- **Flat hairline panels, zero nested cards:** Use one outer bordered `.cz-option` panel per choice; separate internal demo bays, diagram bays, prose zones, code inspectors, and link strips with recessed tonal fills and `1px` internal hairline dividers—never bordered sub-cards or dashed boxes.
+- **No banned ornaments:** Omit eyebrow kickers above headings, left-side colored accent stripes on rounded boxes, gradient text, CSS dark-glow halos, and raw Unicode glyphs (`✓`, `✕`, `↗`) standing in for icons (use consistent `1.75px` stroke inline keyline SVGs).
+- **Clear type & browser-surface polish:** Maintain `>= 1.25x` adjacent heading scale (`h1 1.75rem / h2 1.25rem / h3 1rem / body 0.875rem`), `65ch` max prose measure, `tabular-nums` for readouts, `12px` minimum text size, and themed `::selection`, `caret-color`, scrollbars, and `:focus-visible` rings.
+- **Motion continuity & `0 fps` idle sleep:** Reuse the template's built-in GPU sliding capsule (`window.__czAttachCapsule`), anti-ghosting view swaps (`window.__czSwapView`), custom curves (`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`), fine-pointer hover gating (`@media (hover: hover) and (pointer: fine)`), `:active { transform: scale(0.97) }`, and gentle `prefers-reduced-motion: reduce` (strip displacement, retain `150ms` opacity fades). Never use `transition: all`, `scale(0)`, or `ease-in`; ensure every `requestAnimationFrame` spring or Canvas demo sleeps at `0 fps` when settled.
+
+## Pair With Installed Frontend Skills & Local Design Studios
+
+If the environment provides curated frontend design/motion skills (such as `animate`, `dashboard-craft`, `ui-styling`, `glisse`, `spectral-glitch-ui`, `ascii-glyph-ui`, `emil-design-eng`, `impeccable`) or a local design template studio catalog (such as `~/workspace/frontend_design/INDEX.md` or `registry.json`), consult them during UI, motion, or dashboard discovery rounds to adapt proven interactive demo mechanics, SVG/Canvas primitives, and palettes instead of rough mockups.
+
 ## CSP, Theming & Quality Checklist
 
 Before showing each round's board, verify:
 - **Zero external CDNs** except the single allowlisted Antigravity Tailwind script (`https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js`). No Google Fonts, Mermaid CDN, Chart.js CDN, or unverified remote scripts/stylesheets.
 - **No `:root` color overrides:** Rely on Antigravity's injected semantic tokens (`--background`, `--card`, `--card-border`, `--border`, `--foreground`, `--muted-foreground`, `--primary`, `--secondary`, `--link`, `--success`, `--warning`, `--error`, `--chart-1..6`); standalone fallback tokens live strictly inside `html[data-standalone="true"]`.
 - **Live `<canvas>` theme sync:** Register any `<canvas>` draw function in `window.__czThemeHooks` so Antigravity `themechange` events repaint cleanly.
-- **No viewport-height traps:** Never use `h-screen`, `min-h-screen`, or `100vh` on top-level containers. Keep text >= `12px`, guard flex/grid children with `min-width: 0`, respect `prefers-reduced-motion: reduce`, and keep visible `:focus-visible` states.
+- **No viewport-height traps:** Never use `h-screen`, `min-h-screen`, or `100vh` on top-level containers. Keep text >= `12px` and guard flex/grid children with `min-width: 0`.
+- **Deterministic anti-pattern audit:** When `impeccable` is installed, run `impeccable detect --json` on standalone boards and resolve findings to `[]`.
 - **Clean verified links only:** Every external `<a href>` must be a canonical public URL verified via live search (never opaque search-engine redirect blobs or invented deep links).
